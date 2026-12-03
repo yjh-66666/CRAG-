@@ -93,9 +93,12 @@ cp .env.example .env   # 填 LLM / 高德 key，以及下面几个开关
 uvicorn main:app --port 8080
 ```
 
-手动启动 MCP（`MCP_AUTOSTART=0` 时）：
+手动启动 MCP（`MCP_AUTOSTART=0` 时需要）。MCP 服务是第三方开源项目（MIT），**未随本仓库提供**，首次使用先克隆：
 
 ```bash
+git clone https://github.com/drfccv/mcp-server-12306.git
+pip install -e ./mcp-server-12306
+
 cd mcp-server-12306
 set PYTHONPATH=src
 python -m mcp_12306.server
