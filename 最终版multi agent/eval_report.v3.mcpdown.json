@@ -1,0 +1,874 @@
+{
+  "summary": {
+    "total_samples": 16,
+    "passed_samples": 5,
+    "accuracy": 0.3125,
+    "total_turns": 18,
+    "turn_accuracy": 0.3889,
+    "latency_ms": {
+      "n": 18,
+      "mean": 1635.45,
+      "p50": 1996.02,
+      "p95": 2875.39,
+      "max": 3839.92
+    },
+    "latency_ms_excluding_failures": {
+      "n": 7,
+      "mean": 511.26,
+      "p50": 56.28,
+      "p95": 2512.46,
+      "max": 2512.46
+    },
+    "by_tag": {
+      "clarification": {
+        "total": 4,
+        "passed": 4,
+        "accuracy": 1.0
+      },
+      "ticket": {
+        "total": 6,
+        "passed": 1,
+        "accuracy": 0.1667
+      },
+      "relative_date": {
+        "total": 1,
+        "passed": 0,
+        "accuracy": 0.0
+      },
+      "people_count": {
+        "total": 1,
+        "passed": 0,
+        "accuracy": 0.0
+      },
+      "preference": {
+        "total": 1,
+        "passed": 0,
+        "accuracy": 0.0
+      },
+      "trip": {
+        "total": 2,
+        "passed": 0,
+        "accuracy": 0.0
+      },
+      "absolute_date": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "multiturn": {
+        "total": 2,
+        "passed": 0,
+        "accuracy": 0.0
+      },
+      "plan_trip_api": {
+        "total": 2,
+        "passed": 0,
+        "accuracy": 0.0
+      }
+    },
+    "node_timings": {
+      "clarify_agent": {
+        "calls": 6,
+        "mean_ms": 0.0,
+        "p95_ms": 0.01
+      },
+      "intent_agent": {
+        "calls": 16,
+        "mean_ms": 173.66,
+        "p95_ms": 778.28
+      },
+      "plan_assemble_agent": {
+        "calls": 10,
+        "mean_ms": 0.01,
+        "p95_ms": 0.02
+      },
+      "poi_agent": {
+        "calls": 10,
+        "mean_ms": 750.32,
+        "p95_ms": 1285.27
+      },
+      "ranking_agent": {
+        "calls": 10,
+        "mean_ms": 0.0,
+        "p95_ms": 0.01
+      },
+      "response_agent": {
+        "calls": 10,
+        "mean_ms": 1253.24,
+        "p95_ms": 1648.19
+      },
+      "slot_fill_agent": {
+        "calls": 16,
+        "mean_ms": 0.02,
+        "p95_ms": 0.03
+      },
+      "ticket_agent": {
+        "calls": 10,
+        "mean_ms": 152.93,
+        "p95_ms": 1528.73
+      },
+      "trip_build_agent": {
+        "calls": 10,
+        "mean_ms": 0.01,
+        "p95_ms": 0.02
+      }
+    },
+    "failure_reasons": {
+      "data.all_trains is empty (no real data returned)": 11
+    }
+  },
+  "results": [
+    {
+      "sample_id": "101",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我查南京到长沙的高铁",
+          "elapsed_ms": 61.49,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 2.23
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、目的地 长沙，还需要你补充：出发日期。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "102",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我查明天从南京出发的高铁",
+          "elapsed_ms": 56.28,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 1.18
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、日期 2026-11-16，还需要你补充：目的地。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "103",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我规划去厦门的三天行程，推荐酒店和景点",
+          "elapsed_ms": 47.85,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.01
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别目的地 厦门，还需要你补充：出发地。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "104",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我订张高铁票",
+          "elapsed_ms": 826.98,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 778.28
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "还需要你补充：出发地、目的地、出发日期。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "105",
+      "tags": [
+        "ticket"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "南京到长沙明天高铁",
+          "elapsed_ms": 3839.92,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.1
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 1528.73
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 691.98
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1576.06
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无可用车次信息。\n\n全部班次：2026年11月16日南京到长沙区间暂无可售高铁车次，12306数据源本次不可用，未返回任何车次。\n\n周边推荐：\n- 酒店：蓝天宾馆(长沙植物园店)、安其居酒店(长沙县广电会展中心世界之窗店)、长沙金湖宾馆(火车站店)\n- 美食：诚食·印象农夫(文学院店)、墨澜·人间味割烹料理、力力小院(双塘路店)\n- 景点：橘子洲风景名胜区、五一广场、咸嘉湖景区\n\n建议稍后重试或改查其他日期，也可直接追问需要预订酒店或了解景点详情。"
+        }
+      ]
+    },
+    {
+      "sample_id": "106",
+      "tags": [
+        "ticket",
+        "relative_date"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "从上海到杭州后天的高铁",
+          "elapsed_ms": 2457.36,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 707.89
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.08
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 667.43
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1026.71
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无。\n\n全部班次：2026年11月17日上海到杭州的高铁暂无可售车次，建议稍后重试或调整出发日期。\n\n周边推荐：\n- 酒店：可见时光·望达斯旅舍（西湖湖滨河坊街店）、布丁精选酒店（武林广场西湖文化广场地铁站店）、布丁严选酒店（西湖文化广场地铁站店）\n- 美食：牛New寿喜烧（来福士店）、極上萬膳·日料放题（来福士中心店）、觅隐·千寻\n- 景点：钱江世纪公园、清河坊历史文化特色街区、五柳巷历史街区"
+        }
+      ]
+    },
+    {
+      "sample_id": "107",
+      "tags": [
+        "ticket",
+        "people_count"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "我们三个人从北京到上海，明天出发",
+          "elapsed_ms": 2875.39,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 1288.35
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 702.58
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 843.62
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "明天（2026-11-16）北京到上海暂无车次可售，建议改期或换出行方式。周边推荐：住宿可选登巴客栈、大隐国际青年旅舍、开蔓酒店；美食有巴奴毛肚火锅、很久以前羊肉串、一绪寿喜烧；景点可逛南京路步行街、外滩、豫园。"
+        }
+      ]
+    },
+    {
+      "sample_id": "108",
+      "tags": [
+        "ticket",
+        "preference"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "明天从南京到西安的高铁，要便宜的",
+          "elapsed_ms": 1810.87,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.07
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 718.55
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1051.68
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无。明天（2026-11-16）南京到西安的高铁暂无可售车次，无法比较便宜班次。\n\n全部班次：暂无可用车次数据。\n\n周边推荐：可先参考西安住宿与去处——德玛西亚酒店(大雁塔小寨地铁站店)、铁通精品商务酒店(小寨电子科技大学店)；美食有海底捞火锅(博乐里店)、魏斯理汉堡(博乐里店)；景点可去西安城市运动公园、大明宫国家遗址公园。"
+        }
+      ]
+    },
+    {
+      "sample_id": "109",
+      "tags": [
+        "trip"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "从南京去成都玩三天，推荐酒店和美食",
+          "elapsed_ms": 2261.56,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.1
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 694.14
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1527.89
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：2026-11-15 南京到成都暂无可用车次信息，建议换个日期或选择其他交通方式。\n\n全部班次：同样暂无任何可售车次，系统不生成虚假车次。\n\n周边推荐：\n- 酒店：成都乐浮青年旅舍（太升北路10号，近太升南路地铁站）、POSHPACKER拖板鞋青年旅舍（东升街98号，近春熙路地铁站）、POSHPACKER驴友记蝉舍禅风小院（文殊院附近）。\n- 美食：超级姜胖胖韩式自助烤肉（环球中心）、悦百味·品质川菜（大魔方店）、许家菜樽宴（大魔方店）。\n- 顺路景点：金融城双子塔、交子公园、桂溪生态公园。\n\n三天行程可围绕春熙路、文殊院和金融城片区安排，酒店选春熙路或文殊院附近更方便。"
+        }
+      ]
+    },
+    {
+      "sample_id": "110",
+      "tags": [
+        "ticket",
+        "absolute_date"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到武汉12月6日的高铁",
+          "elapsed_ms": 2512.46,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 1285.27
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1185.42
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经查，2026年12月6日南京到武汉的高铁车次尚未放票（12306预售期为15天，目前最远只能查到11月29日），因此暂无经典班次和全部车次信息，建议临近日期再查询。\n\n周边推荐（武汉江汉路/汉口江滩一带）：\n- 酒店：城市优选酒店(江汉路步行街汉口江滩店)、逸家宾馆(江汉路同济医院店)、武汉暖如家旅馆(汉口火车站)\n- 美食：湖锦酒楼(三阳路店)、武汉宴禧庭(三阳路店)、烫锅鲜砂锅串串(胜利街店)\n- 景点：巴公房子、汉口江滩、咸安坊"
+        }
+      ]
+    },
+    {
+      "sample_id": "111",
+      "tags": [
+        "ticket"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "广州至深圳明天高铁",
+          "elapsed_ms": 1996.02,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.09
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 698.92
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1257.9
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无数据（2026-11-16 广州至深圳该区间暂无可售车次）。\n\n全部班次：暂无车次信息。\n\n周边推荐：\n- 酒店：安于海青年公寓(海港大厦店)、深圳民丰公寓、尚水精品酒店(沙井店)\n- 美食：八合里潮汕鲜牛肉火锅(深圳中心书城店)、gaga鲜语(深圳书城店)、麦当劳(深圳中心书城餐厅)\n- 景点：莲花山公园、市民广场、深圳博物馆新馆\n\n提示：12306 数据源本次不可用，未返回任何车次，建议稍后重试或换用其他日期查询。"
+        }
+      ]
+    },
+    {
+      "sample_id": "112",
+      "tags": [
+        "trip"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "我想从南京去杭州旅游，推荐美食",
+          "elapsed_ms": 2389.24,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 701.02
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1648.19
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无。2026年11月15日南京到杭州该区间暂无可售车次，系统未返回任何车次信息。\n\n全部班次：同样暂无可用车次数据。\n\n周边推荐（美食）：\n1. 牛New寿喜烧(来福士店)——新业路228号杭州来福士广场4楼\n2. 極上萬膳·日料放题(来福士中心店)——新业路228号来福士广场中心03层07号\n3. 觅隐·千寻——解放东路高德置地广场A1幢19层\n\n另外，清河坊历史文化特色街区（河坊街180号）一带也适合边逛边找本地小吃。需要我帮你查酒店或景点吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "113",
+      "tags": [
+        "multiturn"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "南京到长沙的高铁",
+          "elapsed_ms": 37.32,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.01
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、目的地 长沙，还需要你补充：出发日期。例如：从南京到北京，明天出发。"
+        },
+        {
+          "message": "明天",
+          "elapsed_ms": 2050.82,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 688.42
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1320.71
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "南京到长沙（2026-11-16）的高铁：经典班次暂无，全部车次也暂无可售车次。\n\n周边推荐：\n- 酒店：蓝天宾馆(长沙植物园店)、安其居酒店(长沙县广电会展中心世界之窗店)、长沙金湖宾馆(火车站店)\n- 美食：诚食·印象农夫(文学院店)、墨澜·人间味割烹料理、力力小院(双塘路店)\n- 景点：橘子洲风景名胜区、五一广场、咸嘉湖景区\n\n需要我帮你查其他日期，或看看飞机/普速列车吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "114",
+      "tags": [
+        "multiturn"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": false,
+      "turns": [
+        {
+          "message": "帮我规划去厦门的三天行程",
+          "elapsed_ms": 36.45,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别目的地 厦门，还需要你补充：出发地。例如：从南京到北京，明天出发。"
+        },
+        {
+          "message": "我从南京出发",
+          "elapsed_ms": 1791.93,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 654.87
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1094.22
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "南京到厦门（2026-11-15）暂无车次信息，12306数据源本次不可用，建议稍后重试或换日期查询。\n\n周边推荐：\n- 酒店：厦门闽祥公寓、轻旅·馨苑(厦门北站店)、佳佳住宿(风景湖公园店)\n- 美食：LONE STAR孤星汉堡、BistroBotoru餐酒小馆、东南兮donoxi\n- 景点：筼筜湖、厦门白鹭洲公园、厦门山海健康步道\n\n需要我继续帮你规划三天行程吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "115",
+      "tags": [
+        "plan_trip_api"
+      ],
+      "endpoint": "/plan_trip",
+      "passed": false,
+      "turns": [
+        {
+          "message": "",
+          "elapsed_ms": 2118.74,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无可用车次信息。\n\n全部班次：2026-11-20 上海→杭州区间暂无可售车次，建议关注放票或改选其他日期/交通方式。\n\n周边推荐：\n- 酒店：可见时光·望达斯旅舍（西湖湖滨河坊街店）、布丁精选酒店（武林广场西湖文化广场地铁站店）、布丁严选酒店（西湖文化广场地铁站店）\n- 美食：牛New寿喜烧（来福士店）、極上萬膳·日料放题（来福士中心店）、觅隐·千寻\n- 景点：钱江世纪公园、清河坊历史文化特色街区、五柳巷历史街区"
+        }
+      ]
+    },
+    {
+      "sample_id": "116",
+      "tags": [
+        "plan_trip_api"
+      ],
+      "endpoint": "/plan_trip",
+      "passed": false,
+      "turns": [
+        {
+          "message": "",
+          "elapsed_ms": 2267.34,
+          "http_status": 200,
+          "passed": false,
+          "reason": "data.all_trains is empty (no real data returned)",
+          "node_timings": [],
+          "message_kind": "success",
+          "assistant_text": "经典班次：暂无可用车次信息。\n\n全部班次：2026-11-20 南京→成都区间暂无可售车次，建议调整日期或选择其他交通方式。\n\n周边推荐：\n- 酒店：成都乐浮青年旅舍（太升北路10号）、POSHPACKER拖板鞋青年旅舍（春熙路地铁站附近）、POSHPACKER驴友记蝉舍禅风小院（文殊院附近）。\n- 美食：超级姜胖胖韩式自助烤肉（环球中心）、悦百味品质川菜（大魔方店）、许家菜樽宴（大魔方店）。\n- 景点：成都金融城双子塔、交子公园、桂溪生态公园。"
+        }
+      ]
+    }
+  ]
+}

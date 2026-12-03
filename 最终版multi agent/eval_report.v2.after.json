@@ -1,0 +1,872 @@
+{
+  "summary": {
+    "total_samples": 16,
+    "passed_samples": 16,
+    "accuracy": 1.0,
+    "total_turns": 18,
+    "turn_accuracy": 1.0,
+    "latency_ms": {
+      "n": 18,
+      "mean": 818.03,
+      "p50": 747.39,
+      "p95": 1355.26,
+      "max": 3870.61
+    },
+    "latency_ms_excluding_failures": {
+      "n": 18,
+      "mean": 818.03,
+      "p50": 747.39,
+      "p95": 1355.26,
+      "max": 3870.61
+    },
+    "by_tag": {
+      "clarification": {
+        "total": 4,
+        "passed": 4,
+        "accuracy": 1.0
+      },
+      "ticket": {
+        "total": 6,
+        "passed": 6,
+        "accuracy": 1.0
+      },
+      "relative_date": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "people_count": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "preference": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "trip": {
+        "total": 2,
+        "passed": 2,
+        "accuracy": 1.0
+      },
+      "absolute_date": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "multiturn": {
+        "total": 2,
+        "passed": 2,
+        "accuracy": 1.0
+      },
+      "plan_trip_api": {
+        "total": 2,
+        "passed": 2,
+        "accuracy": 1.0
+      }
+    },
+    "node_timings": {
+      "clarify_agent": {
+        "calls": 6,
+        "mean_ms": 0.0,
+        "p95_ms": 0.01
+      },
+      "intent_agent": {
+        "calls": 16,
+        "mean_ms": 55.53,
+        "p95_ms": 150.26
+      },
+      "plan_assemble_agent": {
+        "calls": 10,
+        "mean_ms": 0.02,
+        "p95_ms": 0.03
+      },
+      "poi_agent": {
+        "calls": 10,
+        "mean_ms": 725.43,
+        "p95_ms": 1172.86
+      },
+      "ranking_agent": {
+        "calls": 10,
+        "mean_ms": 0.05,
+        "p95_ms": 0.06
+      },
+      "response_agent": {
+        "calls": 10,
+        "mean_ms": 105.23,
+        "p95_ms": 145.64
+      },
+      "slot_fill_agent": {
+        "calls": 16,
+        "mean_ms": 0.02,
+        "p95_ms": 0.03
+      },
+      "ticket_agent": {
+        "calls": 10,
+        "mean_ms": 302.44,
+        "p95_ms": 3024.07
+      },
+      "trip_build_agent": {
+        "calls": 10,
+        "mean_ms": 0.01,
+        "p95_ms": 0.02
+      }
+    },
+    "failure_reasons": {}
+  },
+  "results": [
+    {
+      "sample_id": "101",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我查南京到长沙的高铁",
+          "elapsed_ms": 43.81,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 2.19
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.01
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、目的地 长沙，还需要你补充：出发日期。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "102",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我查明天从南京出发的高铁",
+          "elapsed_ms": 34.99,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.95
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、日期 2026-11-14，还需要你补充：目的地。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "103",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我规划去厦门的三天行程，推荐酒店和景点",
+          "elapsed_ms": 37.06,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别目的地 厦门，还需要你补充：出发地。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "104",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我订张高铁票",
+          "elapsed_ms": 682.59,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 646.85
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "还需要你补充：出发地、目的地、出发日期。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "105",
+      "tags": [
+        "ticket"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到长沙明天高铁",
+          "elapsed_ms": 3870.61,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.07
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 3024.07
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 709.21
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 90.17
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“南京到长沙明天高铁”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "106",
+      "tags": [
+        "ticket",
+        "relative_date"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "从上海到杭州后天的高铁",
+          "elapsed_ms": 981.05,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 87.63
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 711.64
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 133.7
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“从上海到杭州后天的高铁”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "107",
+      "tags": [
+        "ticket",
+        "people_count"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "我们三个人从北京到上海，明天出发",
+          "elapsed_ms": 1032.86,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 150.26
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 724.26
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 112.87
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“我们三个人从北京到上海，明天出发”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "108",
+      "tags": [
+        "ticket",
+        "preference"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "明天从南京到西安的高铁，要便宜的",
+          "elapsed_ms": 1355.26,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 1172.86
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 145.64
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“明天从南京到西安的高铁，要便宜的”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "109",
+      "tags": [
+        "trip"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "从南京去成都玩三天，推荐酒店和美食",
+          "elapsed_ms": 1299.63,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 1168.54
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 91.6
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“从南京去成都玩三天，推荐酒店和美食”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "110",
+      "tags": [
+        "ticket",
+        "absolute_date"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到武汉12月6日的高铁",
+          "elapsed_ms": 751.42,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 607.1
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 95.23
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“南京到武汉12月6日的高铁”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "111",
+      "tags": [
+        "ticket"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "广州至深圳明天高铁",
+          "elapsed_ms": 747.39,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.08
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 605.35
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 91.49
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“广州至深圳明天高铁”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "112",
+      "tags": [
+        "trip"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "我想从南京去杭州旅游，推荐美食",
+          "elapsed_ms": 848.64,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 700.23
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 107.08
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“我想从南京去杭州旅游，推荐美食”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "113",
+      "tags": [
+        "multiturn"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到长沙的高铁",
+          "elapsed_ms": 37.37,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.01
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、目的地 长沙，还需要你补充：出发日期。例如：从南京到北京，明天出发。"
+        },
+        {
+          "message": "明天",
+          "elapsed_ms": 644.89,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 524.46
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 78.42
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“明天”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "114",
+      "tags": [
+        "multiturn"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我规划去厦门的三天行程",
+          "elapsed_ms": 36.84,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别目的地 厦门，还需要你补充：出发地。例如：从南京到北京，明天出发。"
+        },
+        {
+          "message": "我从南京出发",
+          "elapsed_ms": 486.18,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.03
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 330.64
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 106.15
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“我从南京出发”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "115",
+      "tags": [
+        "plan_trip_api"
+      ],
+      "endpoint": "/plan_trip",
+      "passed": true,
+      "turns": [
+        {
+          "message": "",
+          "elapsed_ms": 885.13,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“请规划行程”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    },
+    {
+      "sample_id": "116",
+      "tags": [
+        "plan_trip_api"
+      ],
+      "endpoint": "/plan_trip",
+      "passed": true,
+      "turns": [
+        {
+          "message": "",
+          "elapsed_ms": 948.86,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [],
+          "message_kind": "success",
+          "assistant_text": "已根据你的需求“请规划行程”完成规划。\n经典班次：G1549 07:21-13:29，历时06:08。\n下方已附全部班次与周边酒店/美食/景点。"
+        }
+      ]
+    }
+  ]
+}

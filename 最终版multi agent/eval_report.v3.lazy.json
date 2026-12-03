@@ -1,0 +1,872 @@
+{
+  "summary": {
+    "total_samples": 16,
+    "passed_samples": 16,
+    "accuracy": 1.0,
+    "total_turns": 18,
+    "turn_accuracy": 1.0,
+    "latency_ms": {
+      "n": 18,
+      "mean": 2617.85,
+      "p50": 3186.51,
+      "p95": 5056.91,
+      "max": 5288.66
+    },
+    "latency_ms_excluding_failures": {
+      "n": 18,
+      "mean": 2617.85,
+      "p50": 3186.51,
+      "p95": 5056.91,
+      "max": 5288.66
+    },
+    "by_tag": {
+      "clarification": {
+        "total": 4,
+        "passed": 4,
+        "accuracy": 1.0
+      },
+      "ticket": {
+        "total": 6,
+        "passed": 6,
+        "accuracy": 1.0
+      },
+      "relative_date": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "people_count": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "preference": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "trip": {
+        "total": 2,
+        "passed": 2,
+        "accuracy": 1.0
+      },
+      "absolute_date": {
+        "total": 1,
+        "passed": 1,
+        "accuracy": 1.0
+      },
+      "multiturn": {
+        "total": 2,
+        "passed": 2,
+        "accuracy": 1.0
+      },
+      "plan_trip_api": {
+        "total": 2,
+        "passed": 2,
+        "accuracy": 1.0
+      }
+    },
+    "node_timings": {
+      "clarify_agent": {
+        "calls": 6,
+        "mean_ms": 0.0,
+        "p95_ms": 0.0
+      },
+      "intent_agent": {
+        "calls": 16,
+        "mean_ms": 145.94,
+        "p95_ms": 731.27
+      },
+      "plan_assemble_agent": {
+        "calls": 10,
+        "mean_ms": 0.05,
+        "p95_ms": 0.08
+      },
+      "poi_agent": {
+        "calls": 10,
+        "mean_ms": 744.11,
+        "p95_ms": 1056.08
+      },
+      "ranking_agent": {
+        "calls": 10,
+        "mean_ms": 0.09,
+        "p95_ms": 0.15
+      },
+      "response_agent": {
+        "calls": 10,
+        "mean_ms": 2084.4,
+        "p95_ms": 2754.93
+      },
+      "slot_fill_agent": {
+        "calls": 16,
+        "mean_ms": 0.02,
+        "p95_ms": 0.02
+      },
+      "ticket_agent": {
+        "calls": 10,
+        "mean_ms": 650.22,
+        "p95_ms": 1189.8
+      },
+      "trip_build_agent": {
+        "calls": 10,
+        "mean_ms": 0.01,
+        "p95_ms": 0.02
+      }
+    },
+    "failure_reasons": {}
+  },
+  "results": [
+    {
+      "sample_id": "101",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我查南京到长沙的高铁",
+          "elapsed_ms": 44.5,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 2.39
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、目的地 长沙，还需要你补充：出发日期。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "102",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我查明天从南京出发的高铁",
+          "elapsed_ms": 33.88,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.92
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、日期 2026-11-20，还需要你补充：目的地。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "103",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我规划去厦门的三天行程，推荐酒店和景点",
+          "elapsed_ms": 36.17,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别目的地 厦门，还需要你补充：出发地。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "104",
+      "tags": [
+        "clarification"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我订张高铁票",
+          "elapsed_ms": 922.52,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 879.61
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "还需要你补充：出发地、目的地、出发日期。例如：从南京到北京，明天出发。"
+        }
+      ]
+    },
+    {
+      "sample_id": "105",
+      "tags": [
+        "ticket"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到长沙明天高铁",
+          "elapsed_ms": 3276.41,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 549.25
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.1
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 702.59
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1986.42
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "南京到长沙明天（2026-11-20）高铁信息如下：\n\n**经典班次**\n- G235：南京南19:00→长沙南23:19，历时4小时19分，二等座626元（无票）、一等座1001元（有票）、商务座2190元\n\n**全部班次（共22趟，以下为主要可选）**\n- G637：07:25→11:50，4小时25分，二等座431元（有票）\n- G223：07:26→11:52，4小时26分，二等座626元（有票）\n- G1443：07:31→12:04，4小时33分，二等座431元（有票）\n- G1773：08:27→12:47，4小时20分，二等座431元（无票，一等座有票）\n- G2759：17:26→23:27，6小时01分，二等座553元（有票）\n- G1503：08:28→14:41，6小时13分，二等座626元（有票）\n\n多数早班车二等座已售罄，仅一等座有票；建议优先考虑G637、G223、G1443等有二等座余票的班次。\n\n**周边推荐**\n- 景点：橘子洲风景名胜区、五一广场、岳麓山风景名胜区\n- 美食：诚食·印象农夫（文学院店）、力力小院（双塘路店）、湘高记海鲜（市府店）\n- 酒店：蓝天宾馆（长沙植物园店）、玖沐屋轻奢民宿（五一广场IFS国金中心店）、欣朝宾馆（长沙火车站朝阳村地铁站店）\n\n如需查询具体车次余票或预订，可继续追问。"
+        }
+      ]
+    },
+    {
+      "sample_id": "106",
+      "tags": [
+        "ticket",
+        "relative_date"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "从上海到杭州后天的高铁",
+          "elapsed_ms": 5056.91,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 731.27
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 815.57
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.11
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 736.23
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.07
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 2737.25
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "**经典班次**\n- G205：上海虹桥 07:00 → 杭州东 07:45，历时45分钟，二等座87元（有票），一等座140元（无票），商务座306元。\n\n**全部班次（部分）**\n- G219：上海虹桥 07:04 → 杭州东 07:49，45分钟，二等87元（有），一等140元（有）。\n- G1321：上海虹桥 06:07 → 杭州东 06:56，49分钟，二等87元（有），一等140元（4张）。\n- G1341：上海虹桥 07:08 → 杭州东 08:01，53分钟，二等87元（有），一等140元（2张）。\n- G7331：上海虹桥 06:13 → 杭州东 07:07，54分钟，二等87元（有），一等140元（有）。\n- G7541：上海虹桥 05:52 → 杭州东 06:51，59分钟，二等87元（有），一等140元（1张）。\n- G1381：上海虹桥 06:40 → 杭州东 07:40，1小时，二等87元（有），一等140元（无）。\n- G7333：上海虹桥 06:20 → 杭州东 07:21，1小时1分，二等87元（有），一等140元（2张）。\n- G7363：上海虹桥 06:24 → 杭州东 07:26，1小时2分，二等87元（有），一等140元（有）。\n- D3145：上海松江 06:42 → 杭州东 07:54，1小时12分，二等57元（有），一等91元（15张）。\n- C481：上海南 06:56 → 杭州 08:37，1小时41分，二等54元（有），一等86元（有）。\n- Z175：上海松江 04:08 → 杭州 05:50，1小时42分，硬座23.5元。\n- K8351：上海松江 04:45 → 杭州 06:31，1小时46分，硬座23.5元。\n\n**周边推荐**\n- 酒店：可见时光·望达斯旅舍（西湖湖滨河坊街店）、柠莱酒店（杭州店）、布丁酒店（萧山博奥地铁站店）。\n- 美食：牛New寿喜烧（来福士店）、7017江鲜·新安土菜（钱江新城店）、很久以前羊肉串（杭州来福士店）。\n- 景点：钱江世纪公园、清河坊历史文化特色街区、五柳巷历史街区。"
+        }
+      ]
+    },
+    {
+      "sample_id": "107",
+      "tags": [
+        "ticket",
+        "people_count"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "我们三个人从北京到上海，明天出发",
+          "elapsed_ms": 4311.86,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 720.27
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 524.11
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.09
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 706.59
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 2322.07
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "北京到上海明天（2026-11-20）三人出行，推荐如下：\n\n**经典班次**\n- G5：北京南 07:59 → 上海 12:32，4小时33分，二等座800元/人，余票充足，三人共2400元。\n\n**全部班次（部分）**\n- G9：北京南 10:00 → 上海虹桥 14:35，4小时35分，二等座795元，有票。\n- G11：北京南 10:03 → 上海虹桥 14:39，4小时36分，二等座795元，有票。\n- G7：北京南 09:00 → 上海虹桥 13:37，4小时37分，二等座795元，有票。\n- G3：北京南 06:52 → 上海 11:33，4小时41分，二等座800元，有票。\n- 另有G23、G549、G669等多趟车次可选，二等座多为795元；普速1461次票价156.5元但耗时18小时46分。\n\n**周边推荐**\n- 住宿：登巴客栈(上海旗舰店)、大隐国际青年旅舍(陆家嘴滨江道店)、伍豪商务宾馆。\n- 美食：巴奴毛肚火锅(人广来福士店)、很久以前羊肉串(南京路第一百货店)、费大厨辣椒炒肉(人广来福士店)。\n- 景点：南京路步行街、外滩、上海豫园。\n\n三人出行建议优先选G5或G9，二等座余票充足；如需更早到可选G3。"
+        }
+      ]
+    },
+    {
+      "sample_id": "108",
+      "tags": [
+        "ticket",
+        "preference"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "明天从南京到西安的高铁，要便宜的",
+          "elapsed_ms": 4034.29,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.09
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 496.45
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.15
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 744.21
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 2754.93
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "**经典班次**\nG1916（南京南17:37→西安北23:00，5小时23分），二等座683元，余票8张。\n\n**全部班次（按价格从低到高，均为高铁）**\n- G465：08:12→13:40，二等座671元，有票\n- G1925：12:48→19:00，二等座671元，有票\n- G1887：07:41→13:56，二等座671元，有票\n- G3165：11:21→17:47，二等座671元，有票\n- G3153：13:21→20:29，二等座671元，有票\n- G3177：07:57→14:45，二等座671元，余票2张\n- G1916：17:37→23:00，二等座683元，余票8张\n- G2194：10:49→16:28，二等座683元，有票\n- G1970：07:38→13:20，二等座683元，有票\n- G1802：07:42→13:51，二等座683元，有票\n- 其余G字头二等座683元但已无票（G94、G1940、G1932、G1974、G1928），或价格更高（G3277二等座811.5元）\n\n最便宜的是671元的G465、G1925、G1887、G3165、G3153、G3177，其中G3177余票仅2张，建议优先考虑G465或G1925。\n\n**周边推荐**\n- 酒店：德玛西亚酒店（大雁塔小寨地铁站店）、西安泊客艺术酒店（小寨地铁站店）、西安大林宾馆\n- 美食：海底捞火锅（博乐里店）、兴庆斋（白桦林居店）、大秦御鼎雪花牛肉养生火锅\n- 景点：西安城市运动公园、大明宫国家遗址公园、未央城市广场\n\n需要我帮你锁定某一班次或查具体余票变化吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "109",
+      "tags": [
+        "trip"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "从南京去成都玩三天，推荐酒店和美食",
+          "elapsed_ms": 3186.51,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 759.22
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 695.89
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1685.36
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "经典班次：D987 南京南20:36→成都东08:21，历时11小时45分，二等座957元（当前无票）。\n\n全部班次：另有D983 南京南20:21→成都东08:16，历时11小时55分，二等座957元（当前无票）。\n\n周边推荐：\n- 酒店：成都乐浮青年旅舍（太升北路10号，近太升南路地铁站）；POSHPACKER拖板鞋青年旅舍（东升街98号，近春熙路地铁站）；7天优品酒店（犀浦镇珠江东路111号，近犀浦地铁站）。\n- 美食：悦百味·品质川菜（大魔方店）；许家菜樽宴（大魔方店）；烤匠麻辣烤鱼（环球中心店）。\n- 景点：成都金融城双子塔；交子公园；桂溪生态公园。"
+        }
+      ]
+    },
+    {
+      "sample_id": "110",
+      "tags": [
+        "ticket",
+        "absolute_date"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到武汉12月6日的高铁",
+          "elapsed_ms": 1924.86,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 18.22
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.0
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 705.49
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1162.03
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "南京到武汉12月6日的高铁票目前还查不到：12306预售期15天，现在最远只能查到12月3日，建议临近日期再查。\n\n周边推荐（武汉）：\n- 酒店：逸家宾馆(江汉路同济医院店)、武汉暖如家旅馆(汉口火车站)、心语酒店(江汉路步行街店)\n- 美食：湖锦酒楼(三阳路店)、武汉宴禧庭(三阳路店)、烫锅鲜砂锅串串(胜利街店)\n- 景点：巴公房子、汉口江滩、咸安坊"
+        }
+      ]
+    },
+    {
+      "sample_id": "111",
+      "tags": [
+        "ticket"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "广州至深圳明天高铁",
+          "elapsed_ms": 4035.11,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.07
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 1189.8
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.09
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 709.57
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.08
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 2097.64
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "广州到深圳明天（2026-11-20）高铁推荐如下：\n\n**经典班次**\n- G3017：广州南 06:18 → 深圳北 06:47，29分钟，二等座74.5元，二等座有票、一等座6张。\n\n**其他班次（部分）**\n- G6245：广州南 06:23 → 深圳北 07:02，39分钟，二等座74.5元，有票。\n- G6349：广州南 06:41 → 深圳北 07:26，45分钟，二等座74.5元，有票。\n- C7001：广州新塘 06:26 → 深圳 07:22，56分钟，二等座64元，有票。\n- C8001：广州东 07:00 → 深圳 07:57，57分钟，二等座79.5元，有票。\n- D915：广州南 06:37 → 深圳北 07:15，38分钟，二等座47元，但二等座无票。\n- K951：广州 06:43 → 深圳东 09:08，2小时25分，硬座21.5元。\n\n**周边推荐**\n- 酒店：安于海青年公寓(海港大厦店)、深圳民丰公寓、7天酒店(龙南路店)。\n- 美食：八合里潮汕鲜牛肉火锅(深圳中心书城店)、农耕记·湖南土菜(市民中心书城店)、蔡澜点心·粤菜(深圳福田中心书城店)。\n- 景点：莲花山公园、市民广场、深圳博物馆新馆。\n\n需要我帮你筛选某几个车次或查具体余票吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "112",
+      "tags": [
+        "trip"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "我想从南京去杭州旅游，推荐美食",
+          "elapsed_ms": 3534.13,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 614.34
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.14
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 725.58
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 2154.27
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "**经典班次**  \nG235 南京南19:00→杭州东20:01，约1小时1分，二等座141元，余票充足。\n\n**全部班次（部分）**  \n- G49 南京南22:20→杭州东23:21，1小时1分，二等141元  \n- G3005 南京南21:58→杭州西23:09，1小时11分，二等140元  \n- D2221 南京南19:35→杭州东20:59，1小时24分，二等114元  \n- K551 南京19:50→杭州02:36，6小时46分，硬座62.5元  \n\n**周边推荐**  \n- 美食：牛New寿喜烧（来福士店）、7017江鲜·新安土菜（钱江新城店）、很久以前羊肉串（来福士店）  \n- 景点：清河坊历史文化街区、五柳巷历史街区、钱江世纪公园  \n- 住宿：可见时光·望达斯旅舍（西湖湖滨河坊街店）、柠莱酒店（杭州店）、布丁酒店（萧山博奥地铁站店）"
+        }
+      ]
+    },
+    {
+      "sample_id": "113",
+      "tags": [
+        "multiturn"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "南京到长沙的高铁",
+          "elapsed_ms": 35.39,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别出发地 南京、目的地 长沙，还需要你补充：出发日期。例如：从南京到北京，明天出发。"
+        },
+        {
+          "message": "明天",
+          "elapsed_ms": 4312.68,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.08
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 881.09
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.09
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 1056.08
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.06
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 2329.13
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "南京→长沙（2026-11-20）高铁如下：\n\n【经典班次】\nG235 南京南19:00→长沙南23:19，4小时19分，二等座626元（无票），一等座1001元（有票）\n\n【全部班次】\n- G637 07:25→11:50，4小时25分，二等座431元（有票）\n- G223 07:26→11:52，4小时26分，二等座626元（有票）\n- G1443 07:31→12:04，4小时33分，二等座431元（有票）\n- G1773 08:27→12:47，4小时20分，二等座431元（无票），一等座689元（有票）\n- G1549 09:33→14:00，4小时27分，二等座431元（无票），一等座689元（有票）\n- G2759 17:26→23:27，6小时01分，二等座553元（有票）\n- G1503 08:28→14:41，6小时13分，二等座626元（有票）\n其余班次二等座多无票，可候补或选一等座。\n\n【周边推荐】\n景点：橘子洲风景名胜区、五一广场、岳麓山风景名胜区\n美食：诚食·印象农夫(文学院店)、力力小院(双塘路店)、湘高记海鲜(市府店)\n酒店：蓝天宾馆(长沙植物园店)、玖沐屋轻奢民宿(五一广场IFS国金中心店)、欣朝宾馆(长沙火车站朝阳村地铁站店)\n\n需要我帮你查某趟车的余票或直接推荐有票车次吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "114",
+      "tags": [
+        "multiturn"
+      ],
+      "endpoint": "/chat_plan",
+      "passed": true,
+      "turns": [
+        {
+          "message": "帮我规划去厦门的三天行程",
+          "elapsed_ms": 33.83,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "clarify_agent",
+              "elapsed_ms": 0.0
+            }
+          ],
+          "message_kind": "need_clarification",
+          "assistant_text": "已识别目的地 厦门，还需要你补充：出发地。例如：从南京到北京，明天出发。"
+        },
+        {
+          "message": "我从南京出发",
+          "elapsed_ms": 2971.85,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [
+            {
+              "node": "intent_agent",
+              "elapsed_ms": 0.05
+            },
+            {
+              "node": "slot_fill_agent",
+              "elapsed_ms": 0.02
+            },
+            {
+              "node": "trip_build_agent",
+              "elapsed_ms": 0.01
+            },
+            {
+              "node": "ticket_agent",
+              "elapsed_ms": 654.15
+            },
+            {
+              "node": "ranking_agent",
+              "elapsed_ms": 0.11
+            },
+            {
+              "node": "poi_agent",
+              "elapsed_ms": 658.83
+            },
+            {
+              "node": "plan_assemble_agent",
+              "elapsed_ms": 0.04
+            },
+            {
+              "node": "response_agent",
+              "elapsed_ms": 1614.92
+            }
+          ],
+          "message_kind": "success",
+          "assistant_text": "南京到厦门（2026-11-20）车次参考：\n\n**经典班次**\n- G3089 南京南14:28→厦门北20:31，6小时03分，二等座546.5元（二等座无票，一等座有票）\n\n**全部班次（部分）**\n- G3027 南京南06:58→厦门北13:05，6小时07分，二等座546.5元（有票）\n- G3331 南京南08:56→厦门北14:36，5小时40分，二等座546.5元（二等座17张）\n- G1651 南京南07:02→厦门北14:02，7小时，二等座634元（有票）\n- G1653 南京南13:08→厦门北20:21，7小时13分，二等座634元（有票）\n- D3295 南京南07:49→厦门北16:35，8小时46分，二等座536元（有票）\n\n**周边推荐**\n- 酒店：轻旅·馨苑(厦门北站店)、锦江之星(厦门集美杏林店)、厦门闽祥公寓\n- 美食：遇龙闽粤菜(滨北颐豪店)、阿季海鲜酒食(官任路店)、LONE STAR孤星汉堡\n- 景点：筼筜湖、白鹭洲公园、厦门山海健康步道\n\n需要我按三天行程继续细化吗？"
+        }
+      ]
+    },
+    {
+      "sample_id": "115",
+      "tags": [
+        "plan_trip_api"
+      ],
+      "endpoint": "/plan_trip",
+      "passed": true,
+      "turns": [
+        {
+          "message": "",
+          "elapsed_ms": 5288.66,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [],
+          "message_kind": "success",
+          "assistant_text": "上海→杭州（2026-11-20）行程建议：\n\n经典班次：G205，上海虹桥07:00→杭州东07:45，历时45分钟，二等座87元（有票），一等座140元（余5张）。\n\n全部班次（按推荐排序，均为当日早班）：\n1. G205 上海虹桥07:00→杭州东07:45，45分钟，二等87元\n2. G219 上海虹桥07:04→杭州东07:49，45分钟，二等87元\n3. G1321 上海虹桥06:07→杭州东06:56，49分钟，二等87元\n4. G1341 上海虹桥07:08→杭州东08:01，53分钟，二等87元\n5. G7331 上海虹桥06:13→杭州东07:07，54分钟，二等87元\n6. G7541 上海虹桥05:52→杭州东06:51，59分钟，二等87元\n7. G1381 上海虹桥06:40→杭州东07:40，1小时，二等87元\n8. G7333 上海虹桥06:20→杭州东07:21，1小时1分，二等87元\n9. G7363 上海虹桥06:24→杭州东07:26，1小时2分，二等87元\n10. G1381 上海虹桥06:40→杭州南07:51，1小时11分，二等98元\n11. G1305 上海南06:51→杭州西08:02，1小时11分，二等137元\n12. D3145 上海松江06:42→杭州东07:54，1小时12分，二等57元\n13. G7501 上海虹桥06:45→杭州东07:57，1小时12分，二等87元\n14. G3091 上海松江06:38→杭州西07:52，1小时14分，二等119元\n15. D2287 上海南06:52→杭州东08:15，1小时23分，二等70元\n16. C2403 上海虹桥06:42→杭州西08:07，1小时25分，二等139元\n17. D3145 上海虹桥06:27→杭州东07:54，1小时27分，二等71元\n18. G3091 上海虹桥06:20→杭州西07:52，1小时32分，二等139元\n19. D2287 上海南06:52→杭州南08:26，1小时34分，二等79元\n20. C481 上海南06:56→杭州08:37，1小时41分，二等54元\n21. Z175 上海松江04:08→杭州05:50，1小时42分，23.5元\n22. K8351 上海松江04:45→杭州06:31，1小时46分，23.5元\n23. D61 上海松江04:32→杭州南06:19，1小时47分，二等50元\n24. K335 上海松江05:14→杭州07:10，1小时56分，23.5元\n25. K47 上海松江06:07→杭州08:09，2小时2分，23.5元\n\n周边推荐：\n- 酒店：可见时光·望达斯旅舍（西湖湖滨河坊街店，近吴山广场地铁站）；柠莱酒店（杭州店）；布丁酒店（萧山博奥地铁站店）。\n- 美食：牛New寿喜烧（来福士店）；7017江鲜·新安土菜（钱江新城店）；很久以前羊肉串（杭州来福士店）。\n- 景点：钱江世纪公园；清河坊历史文化特色街区；五柳巷历史街区。\n\n提示：以上酒店/美食/景点来自高德地图实时检索，可点击对应链接导航；如需改签或查返程，可继续追问。"
+        }
+      ]
+    },
+    {
+      "sample_id": "116",
+      "tags": [
+        "plan_trip_api"
+      ],
+      "endpoint": "/plan_trip",
+      "passed": true,
+      "turns": [
+        {
+          "message": "",
+          "elapsed_ms": 4081.81,
+          "http_status": 200,
+          "passed": true,
+          "reason": "",
+          "node_timings": [],
+          "message_kind": "success",
+          "assistant_text": "南京→成都（2026-11-20）行程规划：\n\n【经典班次】\nG3391 南京南09:23→成都南19:01，历时9小时38分，二等座954元（有票），一等座1526元（余2张）。\n\n【全部班次】\n- G1974 南京南08:39→成都东18:26，9小时47分，二等座999元（无票），一等座1599元（余7张）\n- D953 南京南10:15→成都东21:01，10小时46分，二等座679元（有票），一等座1084元（余17张）\n- G1887 南京南07:41→成都东17:53，10小时12分，二等座987元（有票）\n- D2373 南京南08:32→成都东20:27，11小时55分，二等座679元（无票），一等座有票\n- D353 南京南08:37→成都东20:33，11小时56分，二等座679元（有票）\n- D3057 南京南09:43→成都东21:46，12小时03分，二等座679元（有票）\n- D2223 南京南09:49→成都东22:03，12小时14分，二等座679元（有票）\n- D3077 南京南08:02→成都东19:43，11小时41分，二等座679元（无票），一等座余1张\n- G1476 南京南11:33→成都东23:24，11小时51分，二等座1220元（余2张）\n- D2255 南京南07:10→成都东19:10，12小时，无票\n- 普速：K1156、K282、K290等，历时25小时以上，票价236~259元，耗时较长\n\n【周边推荐】\n住宿：成都乐浮青年旅舍（太升北路，近太升南路地铁站）、POSHPACKER拖板鞋青年旅舍（东升街，近春熙路地铁站）、7天优品酒店（犀浦地铁站店）。\n美食：悦百味·品质川菜（大魔方店）、许家菜樽宴（大魔方店）、烤匠麻辣烤鱼（环球中心店）。\n景点：成都金融城双子塔、交子公园、桂溪生态公园。\n\n建议优先选G3391，上午出发当晚到达，二等座有票；预算有限可选D953等动车，省约275元但多花1小时。"
+        }
+      ]
+    }
+  ]
+}
