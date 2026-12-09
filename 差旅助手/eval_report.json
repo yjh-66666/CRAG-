@@ -1,0 +1,54 @@
+{
+  "summary": {
+    "total": 5,
+    "passed": 3,
+    "accuracy": 0.6,
+    "avg_latency_ms": 22573.06,
+    "p95_latency_ms": 26762.36,
+    "reasons": {
+      "message_kind mismatch: success != need_clarification": 2
+    }
+  },
+  "results": [
+    {
+      "sample_id": "001",
+      "endpoint": "/chat_plan",
+      "elapsed_ms": 22084.13,
+      "http_status": 200,
+      "passed": false,
+      "reason": "message_kind mismatch: success != need_clarification"
+    },
+    {
+      "sample_id": "002",
+      "endpoint": "/chat_plan",
+      "elapsed_ms": 26762.36,
+      "http_status": 200,
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "sample_id": "003",
+      "endpoint": "/chat_plan",
+      "elapsed_ms": 28922.99,
+      "http_status": 200,
+      "passed": false,
+      "reason": "message_kind mismatch: success != need_clarification"
+    },
+    {
+      "sample_id": "004",
+      "endpoint": "/plan_trip",
+      "elapsed_ms": 16763.26,
+      "http_status": 200,
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "sample_id": "005",
+      "endpoint": "/plan_trip",
+      "elapsed_ms": 18332.57,
+      "http_status": 200,
+      "passed": true,
+      "reason": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Docker 构建用依赖清单。
+# 与 requirements.txt 的唯一差别：不含 paddleocr / paddlepaddle。
+#
+# 原因：PaddleOCR 会把镜像撑到 GB 级，而且 paddlepaddle 在 slim 镜像上经常装不上，
+# 让整个 docker build 失败。而 document_processor._extract_pdf_ocr_with_paddle()
+# 本身就是 `except ImportError: return {}` 的软依赖 —— OCR 缺失时扫描件退化为
+# "提取不到文字"，其余 PDF/DOCX/TXT 流程完全正常。
+# 需要扫描件 OCR 时，把下面那行 paddleocr 打开，并改用 requirements.txt。
+fastapi==0.115.0
+uvicorn==0.30.6
+python-multipart==0.0.9
+pydantic-settings==2.5.2
+langchain==0.3.0
+langchain-community==0.3.0
+langchain-openai==0.2.0
+langchain-text-splitters==0.3.0
+pymilvus==2.4.6
+chromadb==0.5.5
+sentence-transformers==3.1.1
+numpy==1.26.4
+pypdf==4.3.1
+docx2txt==0.8
+pdfplumber==0.11.4
+PyMuPDF==1.24.10
+# paddleocr==2.8.1

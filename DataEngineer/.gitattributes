@@ -1,0 +1,13 @@
+# 在 Windows 上写出的文件带 \r，到 Linux 上会报 "bash\r" 之类错误。
+# 这些文件在 Linux 上被执行或读取，入库时统一成 LF。
+*.sh           text eol=lf
+*.conf         text eol=lf
+*.template     text eol=lf
+*.yml          text eol=lf
+*.yaml         text eol=lf
+# 依赖清单与版本锁定文件由 pip 在镜像构建时读取
+requirements*.txt text eol=lf
+constraints*.txt  text eol=lf
+Dockerfile     text eol=lf
+*.dockerignore text eol=lf
+.cron          text eol=lf

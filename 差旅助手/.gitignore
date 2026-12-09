@@ -1,0 +1,29 @@
+# 密钥与本地配置
+.env
+.env.local
+
+# 第三方服务（独立仓库，按需克隆）
+mcp-server-12306/
+
+# 虚拟环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# 本地备份
+*.bak*
+
+# 运行时数据
+app_data.sqlite3
+*.log
+
+# 构建产物
+dist/
+build/
+
+# 运行时快照（每日重抓，不提交；初始数据见 snapshots.seed/）
+snapshots/*.json
+app_data.sqlite3*

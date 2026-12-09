@@ -1,0 +1,52 @@
+# 密钥与本地环境
+.env
+.env.*
+*.env
+!*.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 模型与运行时数据
+models/
+chroma_db*/
+metadata_db/
+rag_metadata/
+chat_history*/
+rag_uploads/
+data/
+**/data/
+**/*.sqlite3
+**/*.sqlite
+**/*.db
+**/*.db-wal
+**/*.db-shm
+*.log
+*.bak*
+*.tmp
+output/
+
+# 第三方副本 / 依赖
+mcp-server-12306/
+node_modules/
+dist/
+build/
+
+# 大文件与本地资料
+*.m4a
+*.docx
+*.pdf
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地真实配置（含密钥），只提交 .example
+**/conf/agent.yml

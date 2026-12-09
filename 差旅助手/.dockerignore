@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.local
+mcp-server-12306/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.bak*
+app_data.sqlite3
+*.log
+.pytest_cache/
+.ruff_cache/
+_lifecycle_probe/
+eval_report*.json

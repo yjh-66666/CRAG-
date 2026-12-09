@@ -1,0 +1,43 @@
+# 线上配置模板（不含任何密钥，可以直接入库）
+#
+# 用法：在服务器上由脚本按本模板生成 /opt/dataengineer/conf/agent.yml，
+#       密钥一律写成 ${DEEPSEEK_API_KEY} 这样的占位符，真实值放在 /opt/dataengineer/.env（由管理员手工创建）。
+# 代码里 resolve_env() 会把 ${VAR} 展开成环境变量；变量不存在时得到 <MISSING:VAR>，提问会报鉴权失败而不是静默用错 key。
+#
+# 与本机 conf/agent.yml 的差别（本机那份含明文密钥，不入库、不进镜像）：
+#   1. home 指到数据卷 /data/.dataengineer
+#   2. project_name 写死成本机的项目名：索引目录按 {home}/data/<project_name>/dataengineer_db 存放，
+#      而默认 project_name 由工作目录路径转出来，容器里是 /app → "app"，不写这一项会找不到上传的向量索引
+#   3. 只保留 biz_ecommerce 数据源，且路径写成绝对路径（代码里的 ~ 展开的是系统用户目录，不是 home）
+#   4. 删掉 channels（飞书线上不用）、benchmark（评测集文件不在服务器上）
+
+agent:
+  api:
+    auth_provider:
+      class: dataengineer.api.auth.tenant_auth_provider.TenantAuthProvider
+      kwargs:
+        tenants_dir: /data/tenants
+  home: /data/.dataengineer
+  project_name: D_-yang-_____-zhi_liao_knowledge_assistant-____-data_engineer
+  target: deepseek
+
+  providers:
+    deepseek:
+      api_key: ${DEEPSEEK_API_KEY}
+
+  services:
+    datasources:
+      biz_ecommerce:
+        type: sqlite
+        name: biz_ecommerce
+        uri: /data/.dataengineer/benchmark/biz_ecommerce/biz_ecommerce.sqlite
+
+  workflow:
+    plan: planA
+
+    planA:
+      - schema_linking
+      - generate_sql
+      - execute_sql
+      - reflect
+      - output

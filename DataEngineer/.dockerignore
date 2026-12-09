@@ -1,0 +1,43 @@
+# 构建上下文排除项：密钥、本地文件、缓存和大目录都不要进镜像
+.git
+.gitignore
+.gitattributes
+.dataengineer/
+.venv/
+venv/
+
+# 含真实密钥的本地配置及其备份
+conf/agent.yml
+conf/*.bak*
+.env
+.env.*
+
+# 含飞书凭证的本地脚本（未入库，但工作区里存在）
+test_feishu_ws.py
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+build/
+dist/
+output/
+
+# 面试笔记与部署文件不需要进镜像
+项目介绍/
+deploy/
+
+# 运行时挂载进容器的东西（只存在于服务器上）：模型、向量索引、数据库、前端静态文件
+data/
+web_assets/
+
+*.bak*
+*.tar.gz
+*.log
+*.bak*
+**/*.bak*

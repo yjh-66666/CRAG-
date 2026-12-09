@@ -1,0 +1,3 @@
+target:
+  provider: deepseek
+  model: deepseek-chat

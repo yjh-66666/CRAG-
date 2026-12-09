@@ -1,0 +1,220 @@
+task_id,question,evidence,gold_sql
+0,当前状态为 active（活跃）的客户一共有多少个？,,SELECT COUNT(*) FROM customers WHERE status = 'active'
+1,按销售额统计，销售额最高的 5 个产品名称及其销售额分别是多少？只统计已完成的订单，销售额降序排列。,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)，只统计 orders.status = 'completed' 的订单。,"SELECT p.product_name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_sales
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id AND o.status = 'completed'
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY total_sales DESC
+LIMIT 5"
+2,按客户所在省份统计客户数量，列出客户数最多的前 8 个省份及其客户数，客户数降序。,,"SELECT province, COUNT(*) AS customer_count
+FROM customers
+GROUP BY province
+ORDER BY customer_count DESC
+LIMIT 8"
+3,2024 年已完成订单的销售总额是多少？（保留 2 位小数）,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)，只统计 orders.status = 'completed' 的订单。,"SELECT ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS total_sales
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id
+WHERE o.status = 'completed' AND strftime('%Y', o.order_date) = '2024'"
+4,各部门的员工人数和平均薪资分别是多少？只列出平均薪资超过 20000 的部门，按平均薪资从高到低排序。,,"SELECT d.department_name, COUNT(e.employee_id) AS emp_count, AVG(e.salary) AS avg_salary
+FROM employees e
+JOIN departments d ON d.department_id = e.department_id
+GROUP BY d.department_id, d.department_name
+HAVING AVG(e.salary) > 20000
+ORDER BY avg_salary DESC"
+5,哪些产品从未产生过任何订单明细？请列出这些产品的名称。,,"SELECT p.product_name
+FROM products p
+WHERE NOT EXISTS (
+    SELECT 1 FROM order_items oi WHERE oi.product_id = p.product_id
+)"
+6,找出库存数量低于安全库存的产品名称、仓库以及库存缺口（安全库存减去当前库存），按缺口从大到小列出前 10 条。,库存缺口 = inventory.safety_stock - inventory.stock_qty。,"SELECT p.product_name, i.warehouse, (i.safety_stock - i.stock_qty) AS shortage
+FROM inventory i
+JOIN products p ON p.product_id = i.product_id
+WHERE i.stock_qty < i.safety_stock
+ORDER BY shortage DESC
+LIMIT 10"
+7,已完成订单中，累计销售额最高的客户姓名和累计销售额是多少？,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)，只统计 orders.status = 'completed' 的订单。,"SELECT c.customer_name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_sales
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id AND o.status = 'completed'
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.customer_name
+ORDER BY total_sales DESC
+LIMIT 1"
+8,按客户等级统计已完成订单的平均订单金额，列出每个等级及其平均订单金额（保留 2 位小数），按平均金额从高到低排序。,订单金额 = 该订单所有明细的 quantity * unit_price * (1 - discount) 之和；只统计 orders.status = 'completed'。,"WITH order_amt AS (
+    SELECT o.order_id, o.customer_id,
+           SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS amt
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    WHERE o.status = 'completed'
+    GROUP BY o.order_id, o.customer_id
+)
+SELECT c.customer_level, ROUND(AVG(oa.amt), 2) AS avg_order_amount
+FROM order_amt oa
+JOIN customers c ON c.customer_id = oa.customer_id
+GROUP BY c.customer_level
+ORDER BY avg_order_amount DESC"
+9,各销售渠道的订单数量和销售总额分别是多少？只统计已完成的订单，按销售总额降序。,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)。,"SELECT o.channel, COUNT(DISTINCT o.order_id) AS order_count, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_sales
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+WHERE o.status = 'completed'
+GROUP BY o.channel
+ORDER BY total_sales DESC"
+10,每个产品类别中，销售额排名第一的产品名称、类别和销售额分别是什么？（类别按字母/拼音顺序输出即可）,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)，只统计已完成订单。,"WITH prod_sales AS (
+    SELECT p.category, p.product_name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS sales
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id AND o.status = 'completed'
+    JOIN products p ON p.product_id = oi.product_id
+    GROUP BY p.category, p.product_id, p.product_name
+), ranked AS (
+    SELECT category, product_name, sales,
+           ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales DESC) AS rn
+    FROM prod_sales
+)
+SELECT category, product_name, sales
+FROM ranked
+WHERE rn = 1
+ORDER BY category"
+11,2024 年每个月的已完成订单数量是多少（月份用 1-12 表示）？按月份升序。,,"SELECT CAST(strftime('%m', o.order_date) AS INTEGER) AS month_no,
+       COUNT(*) AS order_count
+FROM orders o
+WHERE o.status = 'completed' AND strftime('%Y', o.order_date) = '2024'
+GROUP BY month_no
+ORDER BY month_no"
+12,哪些员工从未作为销售代表处理过任何订单？请列出员工姓名。,,"SELECT e.employee_name
+FROM employees e
+WHERE NOT EXISTS (
+    SELECT 1 FROM orders o WHERE o.sales_rep_id = e.employee_id
+)"
+13,每个供应商分别供应了多少个产品，这些产品的平均单价是多少？列出供应商名称、产品数量和平均单价（保留 2 位小数），按产品数量降序、供应商名称升序。,,"SELECT s.supplier_name, COUNT(p.product_id) AS product_count, ROUND(AVG(p.unit_price), 2) AS avg_price
+FROM suppliers s
+JOIN products p ON p.supplier_id = s.supplier_id
+GROUP BY s.supplier_id, s.supplier_name
+ORDER BY product_count DESC, s.supplier_name"
+14,各销售渠道的退货率分别是多少？（退货率 = 状态为 returned 的订单数 / 该渠道总订单数，保留 4 位小数）,,"SELECT channel,
+       ROUND(SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) * 1.0 / COUNT(*), 4) AS return_rate
+FROM orders
+GROUP BY channel
+ORDER BY return_rate DESC"
+15,请列出既购买过「电子产品」类别、又购买过「家居用品」类别产品的客户姓名（去重）。,,"SELECT DISTINCT c.customer_name
+FROM customers c
+WHERE c.customer_id IN (
+        SELECT o.customer_id FROM orders o
+        JOIN order_items oi ON oi.order_id = o.order_id
+        JOIN products p ON p.product_id = oi.product_id
+        WHERE p.category = '电子产品'
+      )
+  AND c.customer_id IN (
+        SELECT o.customer_id FROM orders o
+        JOIN order_items oi ON oi.order_id = o.order_id
+        JOIN products p ON p.product_id = oi.product_id
+        WHERE p.category = '家居用品'
+      )"
+16,按客户注册年份分组，统计每年注册的客户数量，按年份升序。,,"SELECT strftime('%Y', register_date) AS reg_year, COUNT(*) AS customer_count
+FROM customers
+GROUP BY reg_year
+ORDER BY reg_year"
+17,按客户所在城市统计已完成订单的平均订单金额，只统计订单数不少于 5 的城市，列出平均订单金额最高的 5 个城市及金额（保留 2 位小数），金额降序。,订单金额 = 该订单所有明细的 quantity * unit_price * (1 - discount) 之和；只统计 orders.status = 'completed'。,"WITH order_amt AS (
+    SELECT o.order_id, o.customer_id,
+           SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS amt
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    WHERE o.status = 'completed'
+    GROUP BY o.order_id, o.customer_id
+)
+SELECT c.city, ROUND(AVG(oa.amt), 2) AS avg_order_amount
+FROM order_amt oa
+JOIN customers c ON c.customer_id = oa.customer_id
+GROUP BY c.city
+HAVING COUNT(*) >= 5
+ORDER BY avg_order_amount DESC
+LIMIT 5"
+18,每个仓库的库存总价值分别是多少？（库存价值 = 库存数量 * 产品成本，保留 2 位小数），按仓库名称升序。,产品成本 = products.unit_cost。,"SELECT i.warehouse, ROUND(SUM(i.stock_qty * p.unit_cost), 2) AS inventory_value
+FROM inventory i
+JOIN products p ON p.product_id = i.product_id
+GROUP BY i.warehouse
+ORDER BY i.warehouse"
+19,2023 年和 2024 年已完成订单的销售总额分别是多少？请同时给出从 2023 到 2024 的增长率（保留 4 位小数）。结果只返回一行。,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)；增长率 = (2024年销售额 - 2023年销售额) / 2023年销售额。,"WITH yearly AS (
+    SELECT strftime('%Y', o.order_date) AS y, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS sales
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    WHERE o.status = 'completed' AND strftime('%Y', o.order_date) IN ('2023', '2024')
+    GROUP BY y
+)
+SELECT ROUND((SELECT sales FROM yearly WHERE y = '2023'), 2) AS sales_2023,
+       ROUND((SELECT sales FROM yearly WHERE y = '2024'), 2) AS sales_2024,
+       ROUND(((SELECT sales FROM yearly WHERE y = '2024') - (SELECT sales FROM yearly WHERE y = '2023'))
+             / (SELECT sales FROM yearly WHERE y = '2023'), 4) AS growth_rate"
+20,每位销售代表的订单数量和销售总额分别是多少？只统计已完成订单，列出销售总额最高的前 3 名（含员工姓名），按销售总额降序。,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)。,"SELECT e.employee_name, COUNT(DISTINCT o.order_id) AS order_count, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_sales
+FROM orders o
+JOIN employees e ON e.employee_id = o.sales_rep_id
+JOIN order_items oi ON oi.order_id = o.order_id
+WHERE o.status = 'completed'
+GROUP BY e.employee_id, e.employee_name
+ORDER BY total_sales DESC
+LIMIT 3"
+21,哪些客户的所有订单都被取消了？请列出这些客户姓名。,,"SELECT c.customer_name
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.customer_name
+HAVING SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) = COUNT(*)"
+22,产品数量最多的产品类别是哪一个？该类别的产品数量是多少？,,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category
+ORDER BY product_count DESC
+LIMIT 1"
+23,请列出单价高于其所在类别平均单价的产品名称、类别和单价（保留 2 位小数），按类别升序、单价降序。,,"SELECT p.product_name, p.category, ROUND(p.unit_price, 2) AS unit_price
+FROM products p
+WHERE p.unit_price > (
+    SELECT AVG(p2.unit_price) FROM products p2 WHERE p2.category = p.category
+)
+ORDER BY p.category, p.unit_price DESC"
+24,折扣率最高的 3 条订单明细，分别对应哪个订单号、哪个产品名称、折扣率是多少？（折扣率降序）,,"SELECT oi.order_id, p.product_name, oi.discount
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+ORDER BY oi.discount DESC, oi.item_id
+LIMIT 3"
+25,客户首次下单日期与其注册日期相差超过 30 天的客户有多少个？,,"SELECT COUNT(*) FROM (
+    SELECT c.customer_id
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.customer_id
+    GROUP BY c.customer_id, c.register_date
+    HAVING julianday(MIN(o.order_date)) - julianday(c.register_date) > 30
+)"
+26,请对客户所在城市按平均订单金额进行排名（只统计已完成订单），列出平均订单金额排名前 5 的城市、平均金额（保留 2 位小数）和排名。,订单金额 = 该订单所有明细的 quantity * unit_price * (1 - discount) 之和。,"WITH order_amt AS (
+    SELECT o.order_id, o.customer_id,
+           SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS amt
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    WHERE o.status = 'completed'
+    GROUP BY o.order_id, o.customer_id
+), city_avg AS (
+    SELECT c.city, AVG(oa.amt) AS avg_amt
+    FROM order_amt oa
+    JOIN customers c ON c.customer_id = oa.customer_id
+    GROUP BY c.city
+)
+SELECT city, ROUND(avg_amt, 2) AS avg_amount,
+       RANK() OVER (ORDER BY avg_amt DESC) AS rnk
+FROM city_avg
+ORDER BY rnk
+LIMIT 5"
+27,哪些订单包含至少 3 种不同的产品？请列出订单号和不同产品种类数，按产品种类数降序、订单号升序，只取前 10 条。,,"SELECT order_id, COUNT(DISTINCT product_id) AS product_kinds
+FROM order_items
+GROUP BY order_id
+HAVING COUNT(DISTINCT product_id) >= 3
+ORDER BY product_kinds DESC, order_id
+LIMIT 10"
+28,供应商评分不低于 4.5 的供应商所供应的产品，已完成订单的销售总额是多少？（按供应商分组，列出供应商名称和销售总额，保留 2 位小数，降序）,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)；只统计 orders.status = 'completed'。,"SELECT s.supplier_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS total_sales
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id AND o.status = 'completed'
+JOIN products p ON p.product_id = oi.product_id
+JOIN suppliers s ON s.supplier_id = p.supplier_id
+WHERE s.rating >= 4.5
+GROUP BY s.supplier_id, s.supplier_name
+ORDER BY total_sales DESC"
+29,每个产品类别的总销售数量和总销售额分别是多少？列出类别、总数量、总销售额（保留 2 位小数），按总销售额降序。,销售额 = order_items.quantity * order_items.unit_price * (1 - order_items.discount)，只统计已完成订单。,"SELECT p.category, SUM(oi.quantity) AS total_qty, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS total_sales
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id AND o.status = 'completed'
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY p.category
+ORDER BY total_sales DESC"

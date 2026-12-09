@@ -1,0 +1,5 @@
+services:
+  app:
+    image: dataengineer-app:0.3.0-m10
+    volumes:
+      - /opt/dataengineer-staging/conf/agent.yml.m9:/app/conf/agent.yml:ro

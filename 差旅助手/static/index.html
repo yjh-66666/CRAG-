@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知了旅行 · 行程规划助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235ee7b7'/%3E%3Ctext x='16' y='22' font-size='17' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%2304281a'%3E%E7%9F%A5%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #12151c;
+      --surface-2: #181c25;
+      --surface-3: #1f2430;
+      --line: rgba(255, 255, 255, .08);
+      --line-strong: rgba(255, 255, 255, .14);
+      --text: #e9ecf2;
+      --muted: #8d95a8;
+      --accent: #5ee7b7;
+      --accent-ink: #04281a;
+      --accent-soft: rgba(94, 231, 183, .12);
+      --danger: #ff8080;
+      --radius: 14px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font: 14px/1.65 "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 480px at 8% -10%, rgba(94, 231, 183, .10), transparent 60%),
+        radial-gradient(800px 520px at 100% 0%, rgba(110, 168, 254, .08), transparent 60%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    a { color: var(--accent); }
+    .hidden { display: none !important; }
+
+    /* ---------- 通用控件 ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent;
+      background: var(--surface-3); color: var(--text); font-weight: 500;
+      transition: background .15s ease, border-color .15s ease, transform .12s ease, opacity .15s ease;
+    }
+    .btn:hover { background: #262c39; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .btn.primary:hover { background: #79edc5; }
+    .btn.ghost { background: transparent; border-color: var(--line-strong); }
+    .btn.ghost:hover { background: rgba(255, 255, 255, .05); }
+    .btn.danger { background: transparent; border-color: rgba(255, 128, 128, .4); color: var(--danger); }
+    .btn.danger:hover { background: rgba(255, 128, 128, .1); }
+    .btn.block { width: 100%; }
+    .btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field > span { font-size: 12px; color: var(--muted); }
+    .input {
+      width: 100%; height: 42px; padding: 0 13px; border-radius: 10px;
+      border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .03); outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    select.input { padding-right: 30px; }
+    input[type="date"].input::-webkit-calendar-picker-indicator { filter: invert(.7); cursor: pointer; }
+    ::placeholder { color: #5f677a; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ---------- 提示 ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 16px); z-index: 90;
+      max-width: min(520px, calc(100vw - 32px)); padding: 10px 18px; border-radius: 10px;
+      background: #20252f; border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.err { border-color: rgba(255, 128, 128, .5); color: #ffd0d0; }
+    .toast.ok { border-color: rgba(94, 231, 183, .5); color: #c8f7e6; }
+    .fatal {
+      position: fixed; left: 0; right: 0; top: 0; z-index: 100; padding: 10px 16px; text-align: center;
+      background: #4a1f1f; color: #ffe0e0; font-size: 13px;
+    }
+
+    /* ---------- 登录页 ---------- */
+    .auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .auth-card {
+      width: min(880px, 100%); display: grid; grid-template-columns: 1.05fr 1fr; overflow: hidden;
+      border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
+    }
+    .auth-hero {
+      position: relative; padding: 44px 40px; display: flex; flex-direction: column;
+      background: linear-gradient(160deg, #13231f 0%, #101720 55%, #151a2b 100%);
+    }
+    .auth-hero > div:last-child { margin: auto 0; }
+    .auth-hero::after {
+      content: ""; position: absolute; width: 320px; height: 320px; right: -110px; bottom: -120px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(94, 231, 183, .28), transparent 68%);
+    }
+    .auth-hero h1 { margin: 18px 0 10px; font-size: 30px; line-height: 1.3; letter-spacing: .5px; }
+    .auth-hero p { margin: 0; color: #b4bccb; }
+    .auth-points { margin: 34px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; position: relative; z-index: 1; }
+    .auth-points li { display: flex; gap: 10px; align-items: baseline; color: #cfd6e2; font-size: 14px; }
+    .auth-points li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; transform: translateY(-2px); }
+    .auth-form { padding: 44px 40px; display: flex; flex-direction: column; justify-content: center; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(255, 255, 255, .04); margin-bottom: 26px; }
+    .tab { height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+    .tab.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+    .auth-form .field { margin-bottom: 14px; }
+    .auth-form .btn.block { margin-top: 6px; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--muted); font-size: 12px; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .inline-msg { min-height: 22px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .inline-msg.err { color: var(--danger); }
+    .inline-msg.ok { color: var(--accent); }
+
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none;
+      background: linear-gradient(135deg, var(--accent), #4fb3f0); color: var(--accent-ink);
+      font-size: 20px; font-weight: 700;
+    }
+
+    /* ---------- 应用框架 ---------- */
+    .shell { display: grid; grid-template-columns: 268px 1fr; height: 100vh; }
+    .side { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-right: 1px solid var(--line); }
+    .side-brand { display: flex; align-items: center; gap: 12px; padding: 20px 18px 16px; }
+    .side-brand .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+    .side-brand strong { display: block; font-size: 15px; line-height: 1.3; }
+    .side-brand small { color: var(--muted); font-size: 12px; }
+    .side-new { padding: 0 14px 14px; }
+    .side-new .btn { width: 100%; justify-content: flex-start; padding-left: 14px; }
+    .side-nav { padding: 6px 10px; display: grid; gap: 2px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; padding: 0 12px;
+      border: 0; border-radius: 10px; background: transparent; color: #c3c9d6; text-align: left; font-size: 14px;
+      transition: background .15s ease, color .15s ease;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, .05); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .side-recent { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 10px 10px; }
+    .side-recent > h4 { margin: 0 0 8px 12px; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .recent-list { overflow: auto; display: grid; gap: 2px; }
+    .recent-item {
+      display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent;
+      color: #c3c9d6; text-align: left; font-size: 13px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background .15s ease, color .15s ease;
+    }
+    .recent-item:hover { background: rgba(255, 255, 255, .05); color: var(--text); }
+    .recent-item.active { background: rgba(255, 255, 255, .07); color: var(--text); }
+    .recent-empty { padding: 4px 12px; color: #5f677a; font-size: 13px; }
+    .side-user { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); }
+    .side-user .who { flex: 1; min-width: 0; }
+    .side-user .who strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .side-user .who small { color: var(--muted); font-size: 12px; }
+    .icon-btn {
+      width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px;
+      background: transparent; color: var(--muted); transition: background .15s ease, color .15s ease;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, .07); color: var(--danger); }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+      background: linear-gradient(135deg, #3b8f75, #35618f); color: #eafcf5; font-size: 14px; font-weight: 600;
+    }
+    .avatar.lg { width: 64px; height: 64px; font-size: 24px; border-radius: 18px; }
+
+    .main { min-width: 0; min-height: 0; display: flex; }
+    .view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 0 24px; border-bottom: 1px solid var(--line); background: rgba(11, 13, 18, .6); backdrop-filter: blur(10px);
+    }
+    .topbar h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .topbar .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52vw; }
+    .scroll { flex: 1; min-height: 0; overflow: auto; }
+
+    /* ---------- 对话 ---------- */
+    .thread { padding: 28px 0 12px; }
+    .thread-inner { width: min(860px, 100%); margin: 0 auto; padding: 0 28px; }
+    .msg-user { display: flex; justify-content: flex-end; margin-bottom: 22px; }
+    .msg-user > div {
+      max-width: 78%; padding: 11px 16px; border-radius: 16px 16px 4px 16px;
+      background: var(--accent-soft); border: 1px solid rgba(94, 231, 183, .22);
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-ai { margin-bottom: 30px; animation: rise .25s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .ai-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+    .ai-head .brand-mark { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; }
+    .ai-text { word-break: break-word; }
+    .ai-text p { margin: 0 0 10px; }
+    .ai-text h4 { margin: 18px 0 8px; font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .ai-text h4::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); }
+    .ai-text ul, .ai-text ol { margin: 0 0 10px; padding-left: 20px; }
+    .ai-text li { margin-bottom: 4px; }
+    .ai-text strong { color: #fff; }
+    .ai-text code { padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, .08); font-size: 13px; }
+    .typing { display: inline-flex; gap: 5px; align-items: center; height: 20px; }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+    .typing i:nth-child(2) { animation-delay: .2s; }
+    .typing i:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+    .stream-note { margin-top: 10px; font-size: 13px; }
+    .stream-note.err { color: var(--danger); }
+    .banner {
+      display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; padding: 10px 14px;
+      border-radius: 10px; font-size: 13px; background: rgba(255, 196, 92, .08); border: 1px solid rgba(255, 196, 92, .25); color: #f0d9a8;
+    }
+    .banner.soft { background: rgba(110, 168, 254, .08); border-color: rgba(110, 168, 254, .25); color: #c4d9f7; }
+
+    /* ---------- 结果卡片 ---------- */
+    .result { margin-top: 18px; display: grid; gap: 18px; min-width: 0; }
+    /* 网格子项默认不小于内容宽度，窄屏下会被 720px 的表格撑破；放开后表格在自己的容器里横向滚动 */
+    .result > * { min-width: 0; }
+    .msg-ai { min-width: 0; }
+    .result.is-empty { display: none; }
+    .result.result-top { margin-top: 6px; }
+    .result.result-top:not(.is-empty) + .ai-text { margin-top: 18px; }
+    .result h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .result h3 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+    .train-cards { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+    .train-card {
+      flex: 1 1 0; min-width: 168px; padding: 14px 14px 12px; border-radius: 12px; scroll-snap-align: start;
+      background: var(--surface); border: 1px solid var(--line); transition: border-color .15s ease, transform .15s ease;
+    }
+    .train-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+    .train-card.is-top { border-color: rgba(94, 231, 183, .45); background: linear-gradient(180deg, rgba(94, 231, 183, .08), var(--surface) 70%); }
+    .train-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .rank {
+      min-width: 26px; height: 20px; padding: 0 7px; border-radius: 6px; display: inline-grid; place-items: center;
+      font-size: 11px; font-weight: 700; background: var(--surface-3); color: var(--muted);
+    }
+    .is-top .rank { background: var(--accent); color: var(--accent-ink); }
+    .train-code { font-weight: 700; font-size: 15px; }
+    .train-score { margin-left: auto; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .train-time { font-size: 20px; font-weight: 600; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
+    .train-time .arrow { margin: 0 6px; color: var(--muted); font-weight: 400; }
+    .train-stations, .train-meta { color: var(--muted); font-size: 12px; }
+    .train-meta { display: flex; justify-content: space-between; margin-top: 4px; }
+    .train-meta b { color: var(--text); font-weight: 600; }
+    .score-bar { height: 4px; margin: 10px 0 8px; border-radius: 2px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+    .score-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4fb3f0, var(--accent)); }
+    .train-reason { margin: 0; font-size: 12px; color: #b4bccb; min-height: 20px; }
+
+    .segmented { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: rgba(255, 255, 255, .04); }
+    .segmented button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; }
+    .segmented button.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+    .poi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .poi-card { display: block; padding: 13px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+    .poi-card:hover { border-color: var(--line-strong); transform: translateY(-2px); color: var(--text); }
+    .poi-card strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .poi-card small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .poi-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .pill { padding: 1px 8px; border-radius: 999px; font-size: 11px; background: rgba(255, 255, 255, .06); color: #b4bccb; }
+    .pill.acc { background: var(--accent-soft); color: var(--accent); }
+
+    .poi-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+
+    .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { background: rgba(255, 255, 255, .03); color: var(--muted); font-weight: 500; font-size: 12px; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: rgba(255, 255, 255, .03); }
+    td b { font-weight: 600; }
+    td .time-cell { display: flex; flex-direction: column; line-height: 1.3; }
+    td .time-cell small { color: var(--muted); font-size: 12px; }
+    .seat.ok { color: var(--accent); }
+    .seat.bad { color: var(--muted); }
+    .num { font-variant-numeric: tabular-nums; color: var(--text); }
+    .link-more {
+      margin-top: 10px; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-strong);
+      background: transparent; color: var(--text); font-size: 13px; cursor: pointer; transition: background .15s ease;
+    }
+    .link-more:hover { background: rgba(255, 255, 255, .05); }
+    .quiet-note { margin: 0; color: var(--muted); font-size: 13px; }
+    .foot { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .tips { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+
+    /* ---------- 空状态 ---------- */
+    .hero { padding: 9vh 0 30px; }
+    .hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: .5px; }
+    .hero p { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+    .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .example { padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; transition: border-color .15s ease, transform .15s ease; }
+    .example:hover { border-color: rgba(94, 231, 183, .5); transform: translateY(-2px); }
+    .example strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .example span { color: var(--muted); font-size: 13px; }
+
+    /* ---------- 输入区 ---------- */
+    .composer { flex: none; padding: 10px 28px 16px; }
+    .composer-box { width: min(860px, 100%); margin: 0 auto; padding: 12px 12px 10px 16px; border-radius: 16px; border: 1px solid var(--line-strong); background: var(--surface); transition: border-color .15s ease; }
+    .composer-box:focus-within { border-color: rgba(94, 231, 183, .55); }
+    .composer textarea { display: block; width: 100%; max-height: 160px; min-height: 24px; padding: 0; border: 0; outline: none; background: transparent; resize: none; line-height: 1.6; }
+    .composer-tools { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .tool { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 4px 0 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); font-size: 12px; color: var(--muted); }
+    .tool input, .tool select { height: 28px; padding: 0 6px; border: 0; outline: none; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
+    .tool input[type="number"] { width: 44px; }
+    .composer-actions { margin-left: auto; display: flex; gap: 8px; }
+    .composer-hint { width: min(860px, 100%); margin: 8px auto 0; text-align: center; color: #5f677a; font-size: 12px; }
+
+    /* ---------- 出行记录 / 个人中心 ---------- */
+    .page { width: min(920px, 100%); margin: 0 auto; padding: 28px 28px 40px; display: grid; gap: 18px; align-content: start; }
+    .page-head h1 { margin: 0 0 4px; font-size: 22px; }
+    .page-head p { margin: 0; color: var(--muted); }
+    .search { position: relative; }
+    .search .input { padding-left: 38px; }
+    .search .icon { position: absolute; left: 12px; top: 12px; color: var(--muted); }
+    .history-list { display: grid; gap: 10px; }
+    .history-item { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 14px 18px; text-align: left; color: var(--text); border-radius: 12px; border: 1px solid var(--line); background: var(--surface); transition: border-color .15s ease, transform .15s ease; }
+    .history-item:hover { border-color: rgba(94, 231, 183, .5); transform: translateY(-1px); }
+    .history-item strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item small { color: var(--muted); font-size: 12px; }
+    .history-item .chev { color: var(--muted); }
+    .empty { padding: 44px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 14px; }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .panel { padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+    .panel h3 { margin: 0 0 14px; font-size: 14px; font-weight: 600; }
+    .panel.wide { grid-column: 1 / -1; }
+    .profile-id { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .profile-id strong { display: block; font-size: 18px; }
+    .profile-id small { color: var(--muted); }
+    .kv { display: grid; grid-template-columns: 96px 1fr; gap: 8px 12px; font-size: 13px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; word-break: break-all; }
+    .kv .ok { color: var(--accent); }
+    .kv .bad { color: var(--danger); }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { padding: 14px; border-radius: 12px; background: var(--surface-2); }
+    .stat b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .panel .muted { color: var(--muted); font-size: 13px; margin: 0; }
+
+    /* ---------- 窄屏 ---------- */
+    @media (max-width: 900px) {
+      .auth-card { grid-template-columns: 1fr; }
+      .auth-hero { display: none; }
+      .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: 100dvh; }
+      .side { flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); }
+      .side-brand { padding: 10px 12px; white-space: nowrap; }
+      .side-brand small { display: none; }
+      .side-new { padding: 6px 8px; }
+      .side-new .btn { width: auto; height: 34px; padding: 0 11px; background: var(--accent-soft); color: var(--accent); }
+      .side-new .btn span { display: none; }
+      .side-nav { display: flex; padding: 6px 4px; border: 0; }
+      .nav-item { width: auto; padding: 0 10px; }
+      .nav-item span { display: none; }
+      .side-recent { display: none; }
+      .side-user { border-top: 0; padding: 6px 10px 6px 0; }
+      .side-user .who { display: none; }
+      .thread-inner, .composer { padding-left: 16px; padding-right: 16px; }
+      .profile-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 0 16px; height: 52px; }
+    }
+    /* 手机窄屏：顶栏去掉品牌文字和头像，保证三个导航 + 新建 + 退出一行放得下，不把页面撑宽 */
+    @media (max-width: 480px) {
+      .side-brand { padding: 10px 8px; }
+      .side-brand strong { display: none; }
+      .side-nav { padding: 6px 2px; }
+      .nav-item { padding: 0 8px; font-size: 13px; }
+      .side-user { gap: 0; padding-right: 4px; }
+      .side-user .avatar { display: none; }
+    }
+    @media (max-width: 340px) {
+      .side-brand { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <noscript><div class="fatal">这个网站需要启用 JavaScript 才能使用，请在浏览器设置中开启。</div></noscript>
+  <div id="fatal" class="fatal hidden"></div>
+
+  <!-- 登录 / 注册 -->
+  <section id="authView" class="auth hidden" aria-label="登录">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="brand-mark">知</div>
+        <div>
+          <h1>一句话，安排好一趟出行</h1>
+          <p>查车次、排推荐、找住处，几个智能体协作完成。</p>
+          <ul class="auth-points">
+            <li>实时车次与票价，按你的偏好排序推荐</li>
+            <li>目的地周边的酒店、美食、景点</li>
+            <li>多轮对话，信息不全时会主动追问</li>
+          </ul>
+        </div>
+      </div>
+      <form id="authForm" class="auth-form" novalidate>
+        <h2 id="authTitle">欢迎回来</h2>
+        <p class="muted" id="authSubtitle" style="color:var(--muted);margin:4px 0 22px;">登录后开始规划行程</p>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabLogin" class="tab active" role="tab">登录</button>
+          <button type="button" id="tabRegister" class="tab" role="tab">注册</button>
+        </div>
+        <div id="loginBox">
+          <label class="field"><span>用户名</span><input id="loginUsername" class="input" autocomplete="username" placeholder="请输入用户名" /></label>
+          <label class="field"><span>密码</span><input id="loginPassword" class="input" type="password" autocomplete="current-password" placeholder="请输入密码" /></label>
+        </div>
+        <div id="registerBox" class="hidden">
+          <label class="field"><span>用户名</span><input id="regUsername" class="input" autocomplete="username" placeholder="2 到 50 个字符" /></label>
+          <label class="field"><span>密码</span><input id="regPassword" class="input" type="password" autocomplete="new-password" placeholder="至少 6 位" /></label>
+        </div>
+        <button id="authBtn" class="btn primary block" type="submit">登录</button>
+        <div class="auth-divider">或者</div>
+        <button id="guestBtn" class="btn ghost block" type="button">游客试用，无需注册</button>
+        <div id="authStatus" class="inline-msg" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 应用 -->
+  <div id="shell" class="shell hidden">
+    <aside class="side">
+      <div class="side-brand">
+        <div class="brand-mark">知</div>
+        <div><strong>知了旅行</strong><small>行程规划助手</small></div>
+      </div>
+      <div class="side-new">
+        <button id="newConvBtn" class="btn primary" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>新建行程</span></button>
+      </div>
+      <nav class="side-nav" aria-label="主导航">
+        <button class="nav-item active" type="button" data-view="plan"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>行程规划</span></button>
+        <button class="nav-item" type="button" data-view="history"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>出行记录</span></button>
+        <button class="nav-item" type="button" data-view="profile"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>个人中心</span></button>
+      </nav>
+      <div class="side-recent">
+        <h4>最近会话</h4>
+        <div id="recentList" class="recent-list"><div class="recent-empty">还没有会话</div></div>
+      </div>
+      <div class="side-user">
+        <div id="sideAvatar" class="avatar">?</div>
+        <div class="who"><strong id="sideUsername">未登录</strong><small>已登录</small></div>
+        <button id="logoutBtn" class="icon-btn" type="button" title="退出登录" aria-label="退出登录"><svg class="icon" viewBox="0 0 24 24"><path d="M14 5H6v14h8"/><path d="M10 12h11M17 8l4 4-4 4"/></svg></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 行程规划 -->
+      <section id="view-plan" class="view">
+        <div class="topbar">
+          <div style="min-width:0;">
+            <h2 id="convTitle">行程规划</h2>
+            <div id="convSub" class="sub"></div>
+          </div>
+          <span id="sourcePill" class="pill hidden"></span>
+        </div>
+        <div id="thread" class="thread scroll"><div id="threadInner" class="thread-inner"></div></div>
+        <div class="composer">
+          <div class="composer-box">
+            <textarea id="chatInput" rows="1" placeholder="例如：明天从上海到杭州的高铁，下午出发，帮我安排行程" aria-label="输入需求"></textarea>
+            <div class="composer-tools">
+              <label class="tool">出发日期<input id="departDate" type="date" /></label>
+              <label class="tool">人数<input id="peopleCount" type="number" min="1" max="10" value="1" /></label>
+              <label class="tool">偏好<select id="preference"><option value="fast">省时</option><option value="cheap">省钱</option><option value="comfy">舒适</option></select></label>
+              <div class="composer-actions">
+                <button id="stopBtn" class="btn ghost sm hidden" type="button">停止</button>
+                <button id="sendBtn" class="btn primary sm" type="button">发送</button>
+              </div>
+            </div>
+          </div>
+          <div class="composer-hint">Enter 发送，Shift + Enter 换行 · 车次与票价以 12306 实时信息为准</div>
+        </div>
+      </section>
+
+      <!-- 出行记录 -->
+      <section id="view-history" class="view hidden">
+        <div class="topbar"><h2>出行记录</h2><button id="refreshBtn" class="btn ghost sm" type="button">刷新</button></div>
+        <div class="scroll"><div class="page">
+          <div class="page-head"><h1>出行记录</h1><p>每一次规划都会保存在这里，点击即可继续那次对话。</p></div>
+          <div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="historySearch" class="input" placeholder="搜索目的地、车次或关键词" /></div>
+          <div id="historyList" class="history-list"></div>
+        </div></div>
+      </section>
+
+      <!-- 个人中心 -->
+      <section id="view-profile" class="view hidden">
+        <div class="topbar"><h2>个人中心</h2></div>
+        <div class="scroll"><div class="page">
+          <div class="page-head"><h1>个人中心</h1><p>账号信息与使用偏好。</p></div>
+          <div class="profile-grid">
+            <div class="panel wide">
+              <h3>账号</h3>
+              <div class="profile-id"><div id="profileAvatar" class="avatar lg">?</div><div><strong id="profileUsername">-</strong><small>知了旅行用户</small></div></div>
+              <dl class="kv">
+                <dt>用户编号</dt><dd id="profileUserId">-</dd>
+                <dt>登录状态</dt><dd id="profileSession">检查中…</dd>
+                <dt>登录有效期</dt><dd id="profileExpiry">-</dd>
+              </dl>
+            </div>
+            <div class="panel">
+              <h3>使用偏好</h3>
+              <label class="field"><span>默认出行偏好（新会话沿用）</span>
+                <select id="defaultPref" class="input"><option value="fast">省时 · 优先耗时短的车次</option><option value="cheap">省钱 · 优先票价低的车次</option><option value="comfy">舒适 · 优先一等座有票的车次</option></select>
+              </label>
+            </div>
+            <div class="panel">
+              <h3>数据概览</h3>
+              <div class="stat-row">
+                <div class="stat"><b id="statConvos">0</b><span>会话数</span></div>
+                <div class="stat"><b id="statPlans">0</b><span>已规划次数</span></div>
+                <div class="stat"><b id="statLast">-</b><span>最近使用</span></div>
+              </div>
+            </div>
+            <div class="panel wide">
+              <h3>关于数据来源</h3>
+              <p class="muted">车次与票价来自第三方开源的 12306 查询服务，出发前请以 12306 官方信息为准；周边的酒店、美食、景点来自高德地图。会话记录保存在服务器上，按账号隔离，其他用户不可见。</p>
+              <button id="logoutBtn2" class="btn danger sm" type="button" style="margin-top:6px;">退出登录</button>
+            </div>
+          </div>
+        </div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // 兜底：主脚本没启动或运行出错时，明确告诉用户，而不是让按钮“点了没反应”
+    (function () {
+      function show(message) {
+        var el = document.getElementById('fatal');
+        if (!el) { return; }
+        el.textContent = message;
+        el.classList.remove('hidden');
+      }
+      window.addEventListener('error', function (e) {
+        show('页面脚本出错：' + (e && e.message ? e.message : '未知错误') + '。请按 Ctrl+F5 强制刷新后重试。');
+      });
+      window.addEventListener('unhandledrejection', function () {
+        show('页面发生异常，请按 Ctrl+F5 刷新后重试。');
+      });
+      setTimeout(function () {
+        if (!window.__appReady) { show('页面脚本未能启动，请按 Ctrl+F5 强制刷新后重试。'); }
+      }, 1500);
+    })();
+  </script>
+
+  <script>
+    'use strict';
+    const $id = (id) => document.getElementById(id);
+    const LS = { token: 'travel_token', user: 'travel_user', active: 'travel_active_conv', pref: 'travel_pref_default' };
+
+    const state = {
+      token: localStorage.getItem(LS.token) || '',
+      user: null,
+      conversations: [],
+      activeConversationId: localStorage.getItem(LS.active) || '',
+      view: 'plan',
+      meta: {},        // conversation_id -> { first, count }
+      streaming: false,
+      loadSeq: 0,
+    };
+    try { state.user = JSON.parse(localStorage.getItem(LS.user) || 'null'); } catch (e) { state.user = null; }
+
+    const NODE_LABELS = {
+      intent_agent: '理解你的需求', slot_fill_agent: '补全行程信息', clarify_agent: '确认细节', trip_build_agent: '生成行程方案',
+      ticket_agent: '查询车次', ranking_agent: '排序推荐', poi_agent: '查找周边', plan_assemble_agent: '汇总方案', response_agent: '整理建议',
+    };
+    const EXAMPLES = [
+      { title: '高铁出行', text: '明天从上海到杭州的高铁，下午出发，帮我安排行程' },
+      { title: '性价比优先', text: '周五从深圳到长沙，玩两天，要便宜一点的，推荐酒店和景点' },
+      { title: '多人同行', text: '后天从南京到长沙，三个人，想坐舒服一点' },
+    ];
+
+    // ---------- 工具 ----------
+    const esc = (v) => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pad = (n) => String(n).padStart(2, '0');
+    function fmtTime(ts) {
+      const n = Number(ts);
+      if (!n) { return ''; }
+      const d = new Date(n > 1e12 ? n : n * 1000);
+      if (isNaN(d.getTime())) { return ''; }
+      const now = new Date();
+      const day = d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate());
+      return day === now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate())
+        ? '今天 ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+        : day + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function shortTime(ts) {
+      const full = fmtTime(ts);
+      return full.indexOf('今天 ') === 0 ? full : full.replace(/^\d{4}\//, '');
+    }
+    function fmtDuration(d) {
+      const m = /^(\d+):(\d+)$/.exec(String(d || '').trim());
+      if (!m) { return d || '-'; }
+      const h = Number(m[1]), mm = Number(m[2]);
+      if (!h && !mm) { return '-'; }
+      if (!mm) { return h + ' 小时'; }
+      return (h ? h + ' 小时 ' : '') + mm + ' 分钟';
+    }
+    const priceText = (p) => (p === null || p === undefined || p === '' || p === '-' || p === '0') ? '票价 —' : '¥' + esc(p);
+    const fmtScore = (s) => { const n = Number(s); return Number.isFinite(n) ? n.toFixed(1) : '-'; };
+    const initial = (name) => String(name || '?').trim().charAt(0).toUpperCase() || '?';
+
+    let toastTimer = null;
+    function toast(message, type) {
+      const el = $id('toast');
+      el.textContent = message;
+      el.className = 'toast show ' + (type || 'info');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast ' + (type || 'info'); }, 3600);
+    }
+    // 所有交互统一入口：出错一定给出提示
+    function on(elm, type, handler) {
+      if (!elm) { window.dispatchEvent(new ErrorEvent('error', { message: '页面元素 #' + type + ' 未找到' })); return; }
+      elm.addEventListener(type, async (e) => {
+        try { await handler(e); } catch (err) { toast(err && err.message ? err.message : '操作失败，请重试', 'err'); }
+      });
+    }
+
+    async function api(path, options) {
+      const opts = options || {};
+      const headers = {};
+      if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; }
+      if (state.token) { headers['Authorization'] = 'Bearer ' + state.token; }
+      let res;
+      try {
+        res = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+      } catch (e) { throw new Error('网络连接失败，请检查网络后重试'); }
+      let data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      if (!res.ok || !data || data.success === false) {
+        let message = data && data.message ? data.message : '请求失败（HTTP ' + res.status + '）';
+        if (res.status === 422) { message = '填写的内容有误：用户名至少 2 位，密码至少 6 位'; }
+        if (res.status === 429) { message = message + '，请稍后再试'; }
+        if (res.status === 401 && path !== '/login' && path !== '/register') { handleUnauthorized(); }
+        const err = new Error(message);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+    function handleUnauthorized() {
+      persistAuth(null, '');
+      showAuth('登录已过期，请重新登录', 'err');
+    }
+
+    // ---------- 轻量文本渲染（先转义，再排版） ----------
+    function inline(s) {
+      return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+    function md(src) {
+      const lines = String(src || '').replace(/\r/g, '').split('\n');
+      let html = '', list = '', para = [];
+      const flushPara = () => { if (para.length) { html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; } };
+      const closeList = () => { if (list) { html += '</' + list + '>'; list = ''; } };
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        const head = /^【(.{1,30})】\s*$/.exec(line);
+        const ul = /^\s*[-*•]\s+(.*)$/.exec(line);
+        const ol = /^\s*\d+[.、)]\s+(.*)$/.exec(line);
+        if (!line.trim()) { flushPara(); closeList(); continue; }
+        if (head || /^#{1,4}\s+/.test(line)) {
+          flushPara(); closeList();
+          html += '<h4>' + inline(head ? head[1] : line.replace(/^#{1,4}\s+/, '')) + '</h4>';
+        } else if (ul) {
+          flushPara(); if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; }
+          html += '<li>' + inline(ul[1]) + '</li>';
+        } else if (ol) {
+          flushPara(); if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; }
+          html += '<li>' + inline(ol[1]) + '</li>';
+        } else { para.push(line); }
+      }
+      flushPara(); closeList();
+      return html;
+    }
+
+    // ---------- 登录状态 ----------
+    function tokenExpiry(token) {
+      const parts = String(token || '').split('.');
+      const exp = parts.length === 4 ? Number(parts[2]) : NaN;
+      return Number.isFinite(exp) && exp > 0 ? exp * 1000 : null;
+    }
+    function persistAuth(user, token) {
+      state.user = user; state.token = token || '';
+      if (user && token) {
+        localStorage.setItem(LS.user, JSON.stringify(user));
+        localStorage.setItem(LS.token, token);
+      } else {
+        localStorage.removeItem(LS.user);
+        localStorage.removeItem(LS.token);
+        localStorage.removeItem(LS.active);
+        state.conversations = []; state.activeConversationId = ''; state.meta = {};
+      }
+    }
+    function showAuth(message, type) {
+      $id('shell').classList.add('hidden');
+      $id('authView').classList.remove('hidden');
+      setAuthMsg(message || '', type || '');
+      const input = $id(document.getElementById('registerBox').classList.contains('hidden') ? 'loginUsername' : 'regUsername');
+      try { input.focus(); } catch (e) { /* ignore */ }
+    }
+    function setAuthMsg(message, type) {
+      const el = $id('authStatus');
+      el.textContent = message || '';
+      el.className = 'inline-msg ' + (type || '');
+    }
+    let authMode = 'login';
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const login = mode === 'login';
+      $id('tabLogin').classList.toggle('active', login);
+      $id('tabRegister').classList.toggle('active', !login);
+      $id('loginBox').classList.toggle('hidden', !login);
+      $id('registerBox').classList.toggle('hidden', login);
+      $id('authTitle').textContent = login ? '欢迎回来' : '创建账号';
+      $id('authSubtitle').textContent = login ? '登录后开始规划行程' : '注册后自动登录';
+      $id('authBtn').textContent = login ? '登录' : '注册并登录';
+      setAuthMsg(login ? '还没有账号？点上方“注册”或直接游客试用。' : '用户名 2 到 50 个字符，密码至少 6 位。');
+      $id(login ? 'loginUsername' : 'regUsername').focus();
+    }
+    async function submitAuth() {
+      const login = authMode === 'login';
+      const username = $id(login ? 'loginUsername' : 'regUsername').value.trim();
+      const password = $id(login ? 'loginPassword' : 'regPassword').value;
+      if (username.length < 2) { setAuthMsg('请输入用户名（至少 2 个字符）', 'err'); return; }
+      if (password.length < 6) { setAuthMsg('密码至少 6 位', 'err'); return; }
+      const btn = $id('authBtn');
+      btn.disabled = true; btn.textContent = login ? '登录中…' : '注册中…';
+      setAuthMsg(login ? '正在登录…' : '正在创建账号…');
+      try {
+        const d = await api(login ? '/login' : '/register', { method: 'POST', body: { username, password } });
+        persistAuth(d.data.user, d.data.token);
+        $id('loginPassword').value = ''; $id('regPassword').value = '';
+        await enterApp();
+        toast(login ? '登录成功' : '注册成功，已自动登录', 'ok');
+      } catch (err) {
+        setAuthMsg(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = login ? '登录' : '注册并登录';
+      }
+    }
+    async function guestLogin() {
+      const btn = $id('guestBtn');
+      btn.disabled = true; btn.textContent = '正在进入…';
+      setAuthMsg('正在创建临时账号…');
+      try {
+        const d = await api('/register', {
+          method: 'POST',
+          body: { username: 'guest_' + Math.random().toString(36).slice(2, 10), password: Math.random().toString(36).slice(2, 12) + 'Aa1' },
+        });
+        persistAuth(d.data.user, d.data.token);
+        await enterApp();
+        toast('已进入游客模式', 'ok');
+      } catch (err) {
+        setAuthMsg(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '游客试用，无需注册';
+      }
+    }
+    function logout() {
+      persistAuth(null, '');
+      showAuth('你已退出登录。', 'ok');
+      toast('已退出登录', 'ok');
+    }
+
+    // ---------- 应用框架 ----------
+    async function enterApp() {
+      $id('authView').classList.add('hidden');
+      $id('shell').classList.remove('hidden');
+      const name = (state.user && state.user.username) || '用户';
+      $id('sideUsername').textContent = name;
+      $id('sideAvatar').textContent = initial(name);
+      $id('profileUsername').textContent = name;
+      $id('profileAvatar').textContent = initial(name);
+      $id('profileUserId').textContent = (state.user && state.user.user_id) || '-';
+      switchView('plan');
+      try {
+        await fetchConversations();
+        if (!state.conversations.length) {
+          await createConversation();
+        } else {
+          const wanted = state.conversations.find((c) => c.conversation_id === state.activeConversationId)
+            || state.conversations[0];
+          await selectConversation(wanted.conversation_id);
+        }
+      } catch (err) {
+        toast('会话加载失败：' + err.message, 'err');
+        renderThread([]);
+      }
+    }
+
+    function switchView(name) {
+      state.view = name;
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+      ['plan', 'history', 'profile'].forEach((v) => $id('view-' + v).classList.toggle('hidden', v !== name));
+      if (name === 'history') { loadHistory(); }
+      if (name === 'profile') { loadProfile(); }
+    }
+
+    // ---------- 会话 ----------
+    const byRecent = (a, b) => (Number(b.updated_at) || 0) - (Number(a.updated_at) || 0);
+    // 新建接口返回 conversation_id，列表接口返回 id，这里统一成 conversation_id
+    const normConv = (c) => Object.assign({}, c, { conversation_id: c.conversation_id || c.id });
+    async function fetchConversations() {
+      const d = await api('/conversations?user_id=' + encodeURIComponent(state.user.user_id));
+      state.conversations = (d.data || []).map(normConv).sort(byRecent);
+      renderRecent();
+      const total = state.conversations.length;
+      $id('statConvos').textContent = String(total);
+      if (total) { $id('statLast').textContent = shortTime(state.conversations[0].updated_at) || '-'; }
+      return state.conversations;
+    }
+    function convTitle(c) {
+      const m = state.meta[c.conversation_id];
+      return m && m.first ? m.first : (c.title || '未命名会话');
+    }
+    function renderRecent() {
+      const box = $id('recentList');
+      if (!state.conversations.length) { box.innerHTML = '<div class="recent-empty">还没有会话</div>'; return; }
+      box.innerHTML = state.conversations.slice(0, 8).map((c) => (
+        '<button type="button" class="recent-item' + (c.conversation_id === state.activeConversationId ? ' active' : '') + '" data-id="' + esc(c.conversation_id) + '" title="' + esc(convTitle(c)) + '">' + esc(convTitle(c)) + '</button>'
+      )).join('');
+    }
+    async function createConversation() {
+      const now = new Date();
+      const title = now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+      const d = await api('/conversations', { method: 'POST', body: { user_id: state.user.user_id, title } });
+      const conv = normConv(d.data);
+      await fetchConversations();
+      await selectConversation(conv.conversation_id);
+      $id('chatInput').focus();
+      return conv;
+    }
+    async function selectConversation(id) {
+      if (!id) { renderThread([]); return; }
+      if (state.streaming) { toast('请先停止当前生成，再切换会话'); return; }
+      const seq = ++state.loadSeq;
+      state.activeConversationId = id;
+      localStorage.setItem(LS.active, id);
+      renderRecent();
+      const c = state.conversations.find((x) => x.conversation_id === id) || { conversation_id: id, title: '' };
+      $id('convTitle').textContent = convTitle(c);
+      $id('convSub').textContent = (fmtTime(c.updated_at || c.created_at) ? '最近更新 ' + fmtTime(c.updated_at || c.created_at) + ' · ' : '') + '会话 ' + id.slice(0, 8);
+      const d = await api('/conversations/' + encodeURIComponent(id) + '/messages');
+      // 加载期间用户已经开始发消息：不能再重画会话，否则会把正在输出的那条清掉
+      if (seq !== state.loadSeq || state.streaming) { return; }
+      const list = (d.data || []).filter((m) => m && m.content);
+      state.meta[id] = { first: (list.find((m) => m.role === 'user') || {}).content || '', count: list.length };
+      $id('convTitle').textContent = convTitle(c);
+      renderThread(list);
+    }
+
+    function renderThread(list) {
+      const box = $id('threadInner');
+      const c = state.conversations.find((x) => x.conversation_id === state.activeConversationId);
+      if (c) { $id('convTitle').textContent = convTitle(c); }
+      box.innerHTML = '';
+      if (!list.length) {
+        box.innerHTML = '<div class="hero"><h1>想去哪里？</h1><p>告诉我出发地、目的地和时间，我来安排车次和周边。</p><div class="examples">' +
+          EXAMPLES.map((ex) => '<button type="button" class="example" data-text="' + esc(ex.text) + '"><strong>' + esc(ex.title) + '</strong><span>' + esc(ex.text) + '</span></button>').join('') +
+          '</div></div>';
+        return;
+      }
+      list.forEach((m) => box.appendChild(messageEl(m.role === 'user' ? 'user' : 'assistant', m.content, m.meta)));
+      const thread = $id('thread');
+      thread.scrollTop = thread.scrollHeight;
+    }
+    // 助手消息带结构化方案时，重新打开会话也能看到推荐卡片和车次表
+    function planOf(meta) {
+      const plan = meta && meta.plan ? meta.plan : null;
+      if (!plan) { return null; }
+      return arr(plan.top_trains).length || arr(plan.nearby_hotels).length || arr(plan.all_trains).length ? plan : null;
+    }
+    function messageEl(kind, content, meta) {
+      const wrap = document.createElement('div');
+      if (kind === 'user') {
+        wrap.className = 'msg-user';
+        const bubble = document.createElement('div');
+        bubble.textContent = content || '';
+        wrap.appendChild(bubble);
+      } else {
+        wrap.className = 'msg-ai';
+        wrap.innerHTML = '<div class="ai-head"><div class="brand-mark">知</div><span>知了旅行</span></div><div class="ai-text"></div>';
+        const textEl = wrap.querySelector('.ai-text');
+        const plan = planOf(meta);
+        if (plan) {
+          const topEl = document.createElement('div');
+          topEl.className = 'result result-top';
+          topEl.appendChild(renderTop(plan));
+          wrap.insertBefore(topEl, textEl);
+        }
+        textEl.innerHTML = md(content);
+        if (plan) {
+          const bottomEl = document.createElement('div');
+          bottomEl.className = 'result';
+          bottomEl.appendChild(renderBottom(plan));
+          wrap.appendChild(bottomEl);
+        }
+      }
+      return wrap;
+    }
+    function fillResult(el, frag) {
+      el.replaceChildren(frag);
+      el.classList.toggle('is-empty', !el.childNodes.length);
+    }
+    function nearBottom() {
+      const thread = $id('thread');
+      return thread.scrollHeight - thread.scrollTop - thread.clientHeight < 160;
+    }
+    function scrollBottom(force) {
+      const thread = $id('thread');
+      if (force || nearBottom()) { thread.scrollTop = thread.scrollHeight; }
+    }
+
+    // ---------- 发送与流式接收 ----------
+    function readParams() {
+      const people = Number($id('peopleCount').value);
+      return {
+        depart_date: $id('departDate').value || null,
+        people_count: Number.isFinite(people) && people >= 1 ? Math.min(10, Math.floor(people)) : 1,
+        preference: $id('preference').value || 'fast',
+      };
+    }
+    async function sendMessage(text) {
+      if (state.streaming) { toast('正在生成中，请稍候或点“停止”'); return; }
+      const message = String(text || $id('chatInput').value || '').trim();
+      if (!message) { toast('先输入你的出行需求'); $id('chatInput').focus(); return; }
+      if (!state.activeConversationId) { await createConversation(); }
+      const conversationId = state.activeConversationId;
+      const params = readParams();
+      // 记下第一句提问，用作会话标题
+      const meta = state.meta[conversationId] || (state.meta[conversationId] = { first: '', count: 0 });
+      if (!meta.first) { meta.first = message; }
+
+      const box = $id('threadInner');
+      const hero = box.querySelector('.hero');
+      if (hero) { box.innerHTML = ''; }
+      const userEl = messageEl('user', message);
+      box.appendChild(userEl);
+      const aiEl = messageEl('assistant', '');
+      const aiText = aiEl.querySelector('.ai-text');
+      aiText.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      // 版面顺序：推荐班次 + 推荐住宿（正文上方）→ 正文 → 车次表 + 美食景点 + 数据说明（正文下方）
+      const topEl = document.createElement('div');
+      topEl.className = 'result result-top is-empty';
+      aiEl.insertBefore(topEl, aiText);
+      const bottomEl = document.createElement('div');
+      bottomEl.className = 'result is-empty';
+      const statusEl = document.createElement('div');
+      statusEl.className = 'stream-note';
+      statusEl.textContent = '正在思考…';
+      aiEl.appendChild(statusEl);
+      aiEl.appendChild(bottomEl);
+      box.appendChild(aiEl);
+      $id('chatInput').value = '';
+      autosize();
+      setStreaming(true);
+      scrollBottom(true);
+
+      let pieces = [];
+      let data = null;
+      let failed = false;
+      let failureMessage = '';
+      let pending = false;
+      const paint = () => {
+        pending = false;
+        aiText.innerHTML = md(pieces.join(''));
+        scrollBottom(false);
+      };
+
+      try {
+        await streamPlan(
+          { user_id: state.user.user_id, conversation_id: conversationId, message, ...params },
+          {
+            onStatus(node) { statusEl.textContent = '正在' + (NODE_LABELS[node] || '处理') + '…'; scrollBottom(false); },
+            onToken(t) {
+              pieces.push(t);
+              if (statusEl.parentNode) { statusEl.remove(); }
+              if (!pending) { pending = true; requestAnimationFrame(paint); }
+            },
+            onData(d) {
+              data = d;
+              // 方案先于正文到达：先把推荐班次和住宿挂到正文上方，正文随后在其下方逐字输出
+              const stick = nearBottom();
+              fillResult(topEl, renderTop(d));
+              setSourcePill(d);
+              scrollBottom(stick);
+            },
+            onError(d) { failed = true; failureMessage = (d && d.message) || '生成失败，请稍后重试。'; },
+            onDone() {},
+          },
+        );
+      } catch (err) {
+        failed = true;
+        if (err && err.stopped) { failureMessage = '已停止生成。'; }
+        else { failureMessage = pieces.length ? '生成中断，以上是已收到的部分内容，请重试。' : ((err && err.message) || '生成失败，请稍后重试。'); }
+      } finally {
+        setStreaming(false);
+      }
+      paint();
+      if (!pieces.length && !failed) { failed = true; failureMessage = '没有收到内容，请换个说法再试。'; }
+      if (failed) {
+        // 出错提示一定显示出来（token 到达后状态行已被移除，这里重新挂回）
+        statusEl.className = 'stream-note' + (failureMessage === '已停止生成。' ? '' : ' err');
+        statusEl.textContent = failureMessage;
+        aiEl.insertBefore(statusEl, bottomEl);
+      }
+      // 正文结束（或被停止）后再挂车次表：流式期间页面始终跟着正文走，不会被长表格顶走
+      if (data) { fillResult(bottomEl, renderBottom(data)); }
+      state.meta[conversationId].count = (state.meta[conversationId].count || 0) + 2;
+      scrollBottom(false);
+      try {
+        await fetchConversations();
+        const updated = state.conversations.find((x) => x.conversation_id === conversationId);
+        if (updated && state.activeConversationId === conversationId) { $id('convTitle').textContent = convTitle(updated); }
+      } catch (e) { /* 列表刷新失败不影响结果展示 */ }
+    }
+
+    let streamController = null;
+    async function streamPlan(payload, hooks) {
+      const controller = new AbortController();
+      streamController = controller;
+      let stopReason = 'user';
+      let idle = null;
+      const touch = () => {
+        clearTimeout(idle);
+        idle = setTimeout(() => { stopReason = 'stall'; controller.abort(); }, 90000);
+      };
+      let res;
+      try {
+        res = await fetch('/api/plan/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream', 'Authorization': 'Bearer ' + state.token },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+      } catch (e) {
+        streamController = null;
+        clearTimeout(idle);
+        if (e && e.name === 'AbortError') {
+          const stopped = new Error(stopReason === 'stall' ? '连接长时间无响应，已中断，请重试' : '已停止生成');
+          stopped.stopped = stopReason === 'user';
+          throw stopped;
+        }
+        throw new Error('网络连接失败，请稍后重试');
+      }
+      if (!res.ok) {
+        let message = '请求失败（HTTP ' + res.status + '）';
+        try { const d = await res.json(); if (d && d.message) { message = d.message; } } catch (e) { /* ignore */ }
+        if (res.status === 429) { message = message + '，请稍后再试'; }
+        const err = new Error(message);
+        err.status = res.status;
+        throw err;
+      }
+      if (!res.body) { throw new Error('当前浏览器不支持流式接收，请更换浏览器'); }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let current = null;
+      let finished = false;
+      const dispatch = (ev) => {
+        let payload = null;
+        try { payload = JSON.parse(ev.data || '{}'); } catch (e) { payload = null; }
+        if (!payload) { return null; }
+        if (ev.event === 'token') { hooks.onToken(payload.text || ''); }
+        else if (ev.event === 'status') { hooks.onStatus(payload.node || ''); }
+        else if (ev.event === 'data') { hooks.onData(payload); }
+        else if (ev.event === 'error') { hooks.onError(payload); }
+        else if (ev.event === 'done') { finished = true; hooks.onDone(payload); }
+        return null;
+      };
+      try {
+        touch();
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) { break; }
+          buffer += decoder.decode(chunk.value, { stream: true });
+          touch();
+          let idx;
+          while ((idx = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, idx).replace(/\r$/, '');
+            buffer = buffer.slice(idx + 1);
+            if (line === '') { if (current) { current = dispatch(current); } continue; }
+            if (line.charAt(0) === ':') { continue; }
+            if (line.indexOf('event:') === 0) { current = current || {}; current.event = line.slice(6).trim(); }
+            else if (line.indexOf('data:') === 0) {
+              current = current || {};
+              current.data = (current.data ? current.data + '\n' : '') + line.slice(5).replace(/^ /, '');
+            }
+          }
+        }
+      } catch (e) {
+        clearTimeout(idle);
+        const err = new Error(stopReason === 'stall' ? '连接长时间无响应，已中断，请重试' : '已停止生成');
+        err.stopped = stopReason === 'user';
+        throw err;
+      }
+      streamController = null;
+      clearTimeout(idle);
+      if (!finished) {
+        const d = current;
+        if (d && d.event) { dispatch(d); }
+        if (!finished) { throw new Error('连接提前中断，结果可能不完整，请重试'); }
+      }
+    }
+    function setStreaming(flag) {
+      state.streaming = flag;
+      $id('stopBtn').classList.toggle('hidden', !flag);
+      $id('sendBtn').classList.toggle('hidden', flag);
+      $id('sendBtn').disabled = flag;
+    }
+    function stopStream() {
+      if (streamController) { streamController.abort(); }
+    }
+    function autosize() {
+      const input = $id('chatInput');
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    }
+
+    // ---------- 结果卡片 ----------
+    // 上半区：推荐班次 Top5 + 推荐住宿；下半区：其余车次表 + 美食景点 + 数据说明
+    const PREF_LABELS = { fast: '最快优先', cheap: '价格优先', comfy: '舒适优先' };
+    const TABLE_PAGE = 15;
+    const TABLE_HEAD = ['车次', '出发', '到达', '历时', '二等座', '一等座', '票价', '评分'];
+    const POI_PAIR = [
+      { key: 'nearby_foods', label: '周边美食' },
+      { key: 'nearby_attractions', label: '周边景点' },
+    ];
+    const arr = (v) => (Array.isArray(v) ? v : []);
+    const trainKey = (t) => String(t.train_code) + '|' + String(t.start_time) + '|' + String(t.from_station);
+    // 从“上海 -> 杭州（2026-12-07）”里取出目的地城市
+    const destOf = (summary) => {
+      const s = String(summary || '');
+      const i = s.indexOf('->');
+      return i < 0 ? '' : s.slice(i + 2).split('（')[0].trim();
+    };
+
+    function renderTop(data) {
+      const frag = document.createDocumentFragment();
+      const tops = arr(data.top_trains);
+      if (tops.length) {
+        const section = document.createElement('div');
+        const windowText = data.depart_window ? ' · ' + data.depart_window + '出发' : '';
+        const relaxedText = data.window_relaxed ? ' · 该时段车次不足，已放宽到全天' : '';
+        section.innerHTML = '<h3>推荐班次 Top ' + tops.length + '<small>' + esc(data.route_summary || '') + esc(windowText + relaxedText) + '</small></h3>' +
+          '<div class="train-cards">' + tops.map(trainCard).join('') + '</div>';
+        frag.appendChild(section);
+      }
+      const hotels = arr(data.nearby_hotels);
+      if (hotels.length) {
+        const dest = destOf(data.route_summary);
+        const section = document.createElement('div');
+        section.innerHTML = '<h3>推荐住宿<small>' + esc(dest ? dest + '周边 · ' : '') + '点击在高德地图打开</small></h3>' +
+          '<div class="poi-grid">' + hotels.map(poiCard).join('') + '</div>';
+        frag.appendChild(section);
+      }
+      return frag;
+    }
+
+    function renderBottom(data) {
+      const frag = document.createDocumentFragment();
+      const rows = arr(data.all_trains);
+      const recommended = {};
+      arr(data.top_trains).forEach((t) => { recommended[trainKey(t)] = true; });
+      const rest = rows.filter((r) => !recommended[trainKey(r)]);
+      if (rest.length) {
+        const total = Number(data.train_total) > rows.length ? Number(data.train_total) : rows.length;
+        frag.appendChild(trainTable(rest, total, PREF_LABELS[data.preference] || '综合'));
+      } else if (rows.length) {
+        const note = document.createElement('p');
+        note.className = 'quiet-note';
+        note.textContent = '其余车次都已在上方的推荐里，共 ' + rows.length + ' 趟。';
+        frag.appendChild(note);
+      }
+
+      const pair = POI_PAIR.filter((g) => arr(data[g.key]).length);
+      if (pair.length) {
+        const section = document.createElement('div');
+        section.className = 'poi-pair';
+        section.innerHTML = pair.map((g) => (
+          '<div><h3>' + g.label + '<small>' + data[g.key].length + ' 处 · 点击在高德地图打开</small></h3><div class="poi-grid">' + data[g.key].map(poiCard).join('') + '</div></div>'
+        )).join('');
+        frag.appendChild(section);
+      }
+
+      // 数据说明：来源异常用横幅，常规提示用小字，避免每条回复都顶着一个大横幅
+      const warns = [], infos = [];
+      if (data.source === 'snapshot') { warns.push('车次来自离线快照（抓取于 ' + (data.captured_at || '-') + '），出发前请以 12306 实时信息为准'); }
+      else if (data.source && data.source !== '12306-mcp') { warns.push('车次数据源本次不可用，未返回车次'); }
+      if (data.ticket_note) { warns.push(data.ticket_note); }
+      arr(data.tips).forEach((t) => { if (t && warns.indexOf(t) < 0 && infos.indexOf(t) < 0) { infos.push(t); } });
+      if (warns.length) {
+        const banner = document.createElement('div');
+        banner.className = 'banner soft';
+        banner.innerHTML = '<ul class="tips" style="margin:0;">' + warns.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>';
+        frag.appendChild(banner);
+      }
+      if (infos.length) {
+        const foot = document.createElement('p');
+        foot.className = 'foot';
+        foot.textContent = infos.map((t) => String(t).replace(/[。；;.\s]+$/, '')).join('；') + '。';
+        frag.appendChild(foot);
+      }
+      return frag;
+    }
+
+    // 默认只显示 15 条，按排名顺序分页展开；不再把 300 多趟全部铺出来
+    function trainTable(rest, total, label) {
+      const section = document.createElement('div');
+      let shown = TABLE_PAGE;
+      section.innerHTML = '<h3>其余车次<small>按' + esc(label) + '排序 · 共 ' + total + ' 趟，不含上方推荐</small></h3>' +
+        '<div class="table-wrap"><table><thead><tr>' + TABLE_HEAD.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead><tbody></tbody></table></div>' +
+        '<button type="button" class="link-more hidden"></button>';
+      const tbody = section.querySelector('tbody');
+      const more = section.querySelector('.link-more');
+      const paintRows = () => {
+        tbody.innerHTML = rest.slice(0, shown).map(trainRow).join('');
+        const left = rest.length - shown;
+        if (left > 0) {
+          more.textContent = '再看 ' + Math.min(TABLE_PAGE, left) + ' 条（还有 ' + left + ' 趟）';
+          more.classList.remove('hidden');
+        } else {
+          more.classList.add('hidden');
+        }
+      };
+      more.addEventListener('click', () => { shown += TABLE_PAGE; paintRows(); });
+      paintRows();
+      return section;
+    }
+    function trainRow(r) {
+      const cells = [
+        '<b>' + esc(r.train_code) + '</b>',
+        '<span class="time-cell"><b>' + esc(r.start_time) + '</b><small>' + esc(r.from_station) + '</small></span>',
+        '<span class="time-cell"><b>' + esc(r.arrive_time) + '</b><small>' + esc(r.to_station) + '</small></span>',
+        esc(fmtDuration(r.duration)),
+        seatCell(r.second_class),
+        seatCell(r.first_class),
+        r.price === '' || r.price === null || r.price === undefined || r.price === '-' ? '—' : '¥' + esc(r.price),
+        '<span class="num">' + fmtScore(r.score) + '</span>',
+      ];
+      return '<tr>' + cells.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>';
+    }
+    function poiCard(p) {
+      const tags = arr(p.tags).slice(0, 2);
+      const distance = p.distance_m ? '<span class="pill">' + (p.distance_m >= 1000 ? (p.distance_m / 1000).toFixed(1) + ' km' : p.distance_m + ' m') + '</span>' : '';
+      const score = p.score ? '<span class="pill acc">' + esc(p.score) + ' 分</span>' : '';
+      const body = '<strong>' + esc(p.name) + '</strong><small>' + esc(p.address || '') + '</small><div class="poi-meta">' + score + distance + tags.map((t) => '<span class="pill">' + esc(t) + '</span>').join('') + '</div>';
+      const link = typeof p.amap_url === 'string' && /^https?:\/\//i.test(p.amap_url) ? p.amap_url : '';
+      return link
+        ? '<a class="poi-card" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>'
+        : '<div class="poi-card">' + body + '</div>';
+    }
+    function setSourcePill(data) {
+      const pill = $id('sourcePill');
+      pill.textContent = data.source === 'snapshot' ? '车次 · 离线快照' : (data.source === '12306-mcp' ? '车次 · 12306 实时' : '');
+      pill.classList.toggle('hidden', !pill.textContent);
+    }
+    function trainCard(t, i) {
+      const score = Number(t.score);
+      const pct = Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0;
+      const breakdown = Number.isFinite(Number(t.score_duration)) ? '历时 ' + fmtScore(t.score_duration) + ' · 票价 ' + fmtScore(t.score_price) + ' · 座位 ' + fmtScore(t.score_seat) : '';
+      return '<article class="train-card' + (i === 0 ? ' is-top' : '') + '" title="' + esc(breakdown) + '">' +
+        '<div class="train-top"><span class="rank">' + (i + 1) + '</span><span class="train-code">' + esc(t.train_code) + '</span><span class="train-score">' + fmtScore(score) + '</span></div>' +
+        '<div class="train-time">' + esc(t.start_time) + '<span class="arrow">→</span>' + esc(t.arrive_time) + '</div>' +
+        '<div class="train-stations">' + esc(t.from_station) + ' → ' + esc(t.to_station) + '</div>' +
+        '<div class="train-meta"><span>历时 ' + esc(fmtDuration(t.duration)) + '</span><b>' + priceText(t.price) + '</b></div>' +
+        '<div class="score-bar"><i style="width:' + pct.toFixed(1) + '%;"></i></div>' +
+        '<p class="train-reason">' + esc(t.reason || '') + '</p></article>';
+    }
+    const seatText = (v) => (v === '' || v === null || v === undefined || v === '-' ? '—' : v === '有' ? '有票' : v === '无' ? '无票' : /^\d+$/.test(String(v)) ? '剩 ' + v + ' 张' : String(v));
+    const seatCell = (v) => {
+      const text = seatText(v);
+      const cls = text === '有票' ? 'ok' : (text === '无票' ? 'bad' : '');
+      return cls ? '<span class="seat ' + cls + '">' + text + '</span>' : esc(text);
+    };
+
+    // ---------- 出行记录 ----------
+    async function loadHistory() {
+      const box = $id('historyList');
+      box.innerHTML = '<div class="empty">正在加载…</div>';
+      try {
+        const list = await fetchConversations();
+        const keyword = $id('historySearch').value.trim().toLowerCase();
+        await Promise.all(list.slice(0, 40).map(async (c) => {
+          if (state.meta[c.conversation_id]) { return; }
+          try {
+            const d = await api('/conversations/' + encodeURIComponent(c.conversation_id) + '/messages');
+            const ms = (d.data || []).filter((m) => m && m.content);
+            state.meta[c.conversation_id] = { first: (ms.find((m) => m.role === 'user') || {}).content || '', count: ms.length };
+          } catch (e) { state.meta[c.conversation_id] = { first: '', count: 0 }; }
+        }));
+        let items = list.map((c) => ({ c, m: state.meta[c.conversation_id] || { first: '', count: 0 } }));
+        if (keyword) {
+          items = items.filter((x) => (x.m.first + ' ' + x.c.title).toLowerCase().indexOf(keyword) >= 0);
+        }
+        renderRecent();
+        if (!items.length) {
+          box.innerHTML = '<div class="empty">' + (list.length ? '没有匹配的记录' : '还没有出行记录，去“行程规划”发第一句需求吧') + '</div>';
+          return;
+        }
+        box.innerHTML = items.map((x) => (
+          '<button type="button" class="history-item" data-id="' + esc(x.c.conversation_id) + '">' +
+            '<strong>' + esc(x.m.first || x.c.title) + '</strong>' +
+            '<small>' + esc(fmtTime(x.c.updated_at || x.c.created_at)) + ' · ' + (x.m.count ? x.m.count + ' 条对话' : '空会话') + '</small>' +
+            '<span class="chev">打开 ›</span></button>'
+        )).join('');
+        const planned = Object.keys(state.meta).filter((k) => state.meta[k].count > 0).length;
+        $id('statPlans').textContent = String(planned);
+      } catch (err) {
+        box.innerHTML = '<div class="empty">加载失败：' + esc(err.message) + '</div>';
+      }
+    }
+
+    // ---------- 个人中心 ----------
+    async function loadProfile() {
+      const exp = tokenExpiry(state.token);
+      const expEl = $id('profileExpiry');
+      if (exp) {
+        const d = new Date(exp);
+        expEl.textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '（过期后需重新登录）';
+      } else { expEl.textContent = '-'; }
+      const sess = $id('profileSession');
+      sess.textContent = '检查中…'; sess.className = '';
+      try {
+        await api('/me');
+        sess.textContent = '有效'; sess.className = 'ok';
+      } catch (err) {
+        sess.textContent = '已失效，请重新登录'; sess.className = 'bad';
+      }
+      $id('statConvos').textContent = String(state.conversations.length);
+    }
+
+    // ---------- 事件绑定与启动 ----------
+    function bindEvents() {
+      on($id('authForm'), 'submit', (e) => { e.preventDefault(); return submitAuth(); });
+      on($id('tabLogin'), 'click', () => switchAuthTab('login'));
+      on($id('tabRegister'), 'click', () => switchAuthTab('register'));
+      on($id('guestBtn'), 'click', () => guestLogin());
+      on($id('logoutBtn'), 'click', () => logout());
+      on($id('logoutBtn2'), 'click', () => logout());
+
+      document.querySelectorAll('.nav-item').forEach((b) => on(b, 'click', () => switchView(b.dataset.view)));
+      on($id('newConvBtn'), 'click', () => { switchView('plan'); return createConversation(); });
+      on($id('sendBtn'), 'click', () => sendMessage());
+      on($id('stopBtn'), 'click', () => stopStream());
+      on($id('chatInput'), 'keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+      });
+      on($id('chatInput'), 'input', () => autosize());
+      on($id('chatInput'), 'paste', () => setTimeout(autosize, 0));
+      on($id('refreshBtn'), 'click', () => loadHistory());
+      let searchTimer = null;
+      on($id('historySearch'), 'input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadHistory(), 250); });
+      on($id('defaultPref'), 'change', (e) => {
+        localStorage.setItem(LS.pref, e.target.value);
+        if (!state.streaming) { $id('preference').value = e.target.value; }
+        toast('默认偏好已保存', 'ok');
+      });
+      on($id('preference'), 'change', () => { localStorage.setItem(LS.pref, $id('preference').value); $id('defaultPref').value = $id('preference').value; });
+
+      const thread = $id('threadInner');
+      on(thread, 'click', (e) => {
+        const target = e.target.closest('button');
+        if (!target) { return; }
+        if (target.classList.contains('example')) { sendMessage(target.dataset.text); return; }
+      });
+      const history = $id('historyList');
+      on(history, 'click', (e) => {
+        const target = e.target.closest('.history-item');
+        if (target) { openConversation(target.dataset.id); }
+      });
+      on($id('recentList'), 'click', (e) => {
+        const target = e.target.closest('.recent-item');
+        if (target) { switchView('plan'); selectConversation(target.dataset.id); }
+      });
+    }
+    async function openConversation(id) {
+      switchView('plan');
+      await selectConversation(id);
+    }
+
+    function init() {
+      // 脚本同步部分跑完即算“已启动”，后面的网络加载不影响这个标记
+      window.__appReady = true;
+      bindEvents();
+      autosize();
+      const today = new Date();
+      $id('departDate').min = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+      const pref = localStorage.getItem(LS.pref);
+      if (pref && ['fast', 'cheap', 'comfy'].indexOf(pref) >= 0) { $id('preference').value = pref; $id('defaultPref').value = pref; }
+      switchAuthTab('login');
+      const exp = tokenExpiry(state.token);
+      if (state.token && state.user && exp && exp > Date.now()) {
+        $id('shell').classList.remove('hidden');
+        return enterApp();
+      }
+      if (state.token) { persistAuth(null, ''); }
+      showAuth();
+      return Promise.resolve();
+    }
+
+    init().catch((err) => {
+      const el = $id('fatal');
+      el.textContent = '页面启动失败：' + (err && err.message ? err.message : '未知错误') + '。请按 Ctrl+F5 强制刷新后重试。';
+      el.classList.remove('hidden');
+      window.__appReady = true;
+    });
+  </script>
+</body>
+</html>

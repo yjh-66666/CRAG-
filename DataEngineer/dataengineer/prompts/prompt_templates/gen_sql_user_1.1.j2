@@ -1,0 +1,25 @@
+Database Type: {{ database_type }}{{ database_notes }}{{ database_docs }}
+Table Schemas:
+{{ processed_schemas }}
+Data Details:
+{{ processed_details }}
+{% if column_values %}
+Column Value Reference (sampled from the live database):
+{{ column_values }}
+The values above are the exact strings as stored. Use them verbatim - do not paraphrase,
+translate, re-case or reorder them, and do not assume a value exists just because the column
+name suggests it. Columns whose values were too numerous to list are omitted; if the column a
+question depends on is not shown here, inspect it before filtering on a guessed value.
+{% endif %}
+Metrics (Semantic Layer):
+{{ metrics }}
+{% if date_ranges %}
+Parsed Date Ranges:
+{{ date_ranges }}
+{% endif %}
+{{ knowledge_content }}
+Natural Language Question:
+{{ question }}
+Context:
+{{ processed_context }}
+Current Date: {{ current_date }}

@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      # 构建容器默认没有可用的 DNS，必须用宿主机网络
+      network: host
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.tencentyun.com/pypi/simple}
+    image: dataengineer-app:0.2.6
+    restart: always
+    ports:
+      # 只绑本机，公网一律经过 nginx（:8081）
+      - "127.0.0.1:8082:8080"
+    env_file:
+      # DEEPSEEK_API_KEY=... 由管理员手工创建；文件不存在时容器仍可启动（只用于预发布验收）
+      - path: .env
+        required: false
+    environment:
+      TZ: Asia/Shanghai
+      # 向量模型随数据卷一起上传，运行时不联网下载
+      HF_HOME: /data/hf
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ./data:/data
+      # 配置只读挂载：改配置用 docker compose up -d 重新创建容器即可，不用重建镜像
+      - ./conf/agent.yml:/app/conf/agent.yml:ro
+      # "当前模型"选择文件：启动时从工作目录下的 .dataengineer/config.yml 读取，镜像里没有，必须挂进来，
+      # 否则即使 agent.yml 配了 providers 和密钥，提问仍然报 No active LLM model configured
+      - ./conf/project-config.yml:/app/.dataengineer/config.yml:ro
+      # 前端静态文件：容器用来判定"本地模式"，nginx 直接读同一目录对外提供
+      - ./web_assets:/app/web_assets:ro
+    # 整机只有 2G 内存，限死上限，防止把另一个线上项目挤死
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # 实测冷启动到首页可用约 38 秒（加载本地向量模型），留足余量，避免重启时被误判不健康
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"

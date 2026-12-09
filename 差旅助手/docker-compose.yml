@@ -1,0 +1,57 @@
+services:
+  # 12306 MCP（第三方）：容器内常驻，不映射到宿主机
+  mcp:
+    build:
+      context: ./docker/mcp
+      network: host
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.tencentyun.com/pypi/simple}
+    restart: always
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      network: host
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.tencentyun.com/pypi/simple}
+    restart: always
+    ports:
+      # 只绑本机，限流验收通过前不对局域网开放；服务器上由 nginx 转发
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Asia/Shanghai
+      MCP_12306_HTTP_URL: http://mcp:8000/mcp
+      # 容器内由 compose 管理 MCP 生命周期，关闭应用内懒启动
+      MCP_AUTOSTART: "0"
+      APP_DB_PATH: /data/app_data.sqlite3
+      APP_ENV: prod
+      RATE_LIMIT_ENABLED: "1"
+      # 生产必须显式设置；缺失时 compose 直接报错，与应用启动校验一致
+      TOKEN_SECRET: ${TOKEN_SECRET:-}
+    volumes:
+      - appdata:/data
+      # 快照挂载到宿主机，每日重抓后无需重建镜像
+      - ./snapshots:/app/snapshots
+    depends_on:
+      mcp:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  appdata:

@@ -1,0 +1,54 @@
+{
+  "from_station": "南京",
+  "to_station": "长沙",
+  "train_date": "2026-12-05",
+  "captured_at": "2026-12-05T16:54:10+08:00",
+  "source": "12306-mcp",
+  "trains": [
+    {
+      "train_code": "G2759",
+      "from_station": "南京南",
+      "to_station": "长沙南",
+      "start_time": "17:26",
+      "arrive_time": "23:27",
+      "duration": "06:01",
+      "price": "553.0",
+      "second_class_price": "553.0",
+      "first_class_price": "886.0",
+      "business_class_price": "1914.0",
+      "second_class": "有",
+      "first_class": "17",
+      "score": 0.0
+    },
+    {
+      "train_code": "G235",
+      "from_station": "南京南",
+      "to_station": "长沙南",
+      "start_time": "19:00",
+      "arrive_time": "23:19",
+      "duration": "04:19",
+      "price": "626.0",
+      "second_class_price": "626.0",
+      "first_class_price": "1001.0",
+      "business_class_price": "2190.0",
+      "second_class": "有",
+      "first_class": "有",
+      "score": 0.0
+    },
+    {
+      "train_code": "G1783",
+      "from_station": "南京南",
+      "to_station": "长沙南",
+      "start_time": "19:04",
+      "arrive_time": "23:26",
+      "duration": "04:22",
+      "price": "431.0",
+      "second_class_price": "431.0",
+      "first_class_price": "689.0",
+      "business_class_price": "1485.0",
+      "second_class": "无",
+      "first_class": "无",
+      "score": 0.0
+    }
+  ]
+}

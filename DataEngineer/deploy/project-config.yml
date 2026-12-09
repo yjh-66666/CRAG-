@@ -1,0 +1,12 @@
+# 线上“当前模型”选择文件（无密钥，可以直接入库）。
+#
+# 背景：本机把当前模型记在 <项目目录>/.dataengineer/config.yml 里（CLI 的 /model 命令写入），
+#       容器里工作目录是 /app，镜像不带这个文件，启动后就没有“当前模型”，提问会报
+#       “No active LLM model configured”——即使 agent.yml 里配了 providers 和密钥也一样。
+# 用法：复制为 /opt/dataengineer/conf/project-config.yml，由 docker-compose.yml 只读挂载到
+#       /app/.dataengineer/config.yml。换模型改这里的 provider/model 后 `docker compose up -d`。
+#       必须在 conf/providers.yml 目录里已登记的 provider 下选；model 写该 provider 的模型名。
+
+target:
+  provider: deepseek
+  model: deepseek-chat
