@@ -8,7 +8,7 @@
 
 ## 在线地址
 
-- 演示站：`https://your-domain.com`（部署后替换为真实域名）
+- 演示站：`http://140.143.182.78/`（IP 直连，暂无 HTTPS；与另一站点共用同一台 2G 服务器）
 - 健康检查：`GET /health`，管理统计：`GET /admin/stats`（需 `X-API-Key`）
 
 ## 架构
