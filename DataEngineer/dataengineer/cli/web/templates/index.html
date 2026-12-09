@@ -565,7 +565,7 @@
     remaining: 10, limit: 10, mode: "login", busy: false, generating: false,
     sessionId: null, sessionTitle: "新会话", pollTimer: null, pollFails: 0,
     streamController: null, autoScroll: true, theme: "light",
-    openDetails: {}, detailCache: {}, modalReturnFocus: null
+    openDetails: {}, detailCache: {}, sampleCache: {}, modalReturnFocus: null
   };
   var modalResolve = null;
   var RATE_MSG = "操作过于频繁，请稍后再试";
@@ -669,7 +669,7 @@
   function resetSessionState() {
     state.user = null; state.dbs = []; state.sessions = []; state.current = null;
     state.scopeDbId = null; state.sessionId = null; state.sessionTitle = "新会话";
-    state.openDetails = {}; state.detailCache = {};
+    state.openDetails = {}; state.detailCache = {}; state.sampleCache = {};
     stopPolling();
   }
   function api(path, opts) {
@@ -705,6 +705,11 @@
     updateComposer();
   }
   function readyDbs() { return state.dbs.filter(function (d) { return d && d.status === "ready"; }); }
+  function dbSig() {
+    return JSON.stringify(state.dbs.map(function (d) {
+      return [d.db_id, d.status, d.table_count || 0, d.size_bytes || 0, d.error_msg || ""];
+    }));
+  }
   function scopeDb() {
     if (state.scopeDbId === null || state.scopeDbId === undefined) return null;
     return state.dbs.find(function (d) { return Number(d.db_id) === Number(state.scopeDbId); }) || null;
@@ -1807,7 +1812,7 @@
     loadCurrentHistory().then(function () { $("chatInput").focus(); });
   }
   function newSession() {
-    if (state.busy) return;
+    if (state.busy) { flash("正在处理，请稍候"); return; }
     if (state.generating) { flash("正在生成回答，请先停止再新建会话"); return; }
     setBusy(true);
     createSession().then(function () {
@@ -2080,19 +2085,30 @@
       var sample = el("div", "sample-box", "样例加载中…");
       sec.appendChild(sample);
       node.appendChild(sec);
+      var skey = d.db_id + "|" + t.name;
+      var cachedSample = state.sampleCache[skey];
+      if (cachedSample) {
+        paintSample(sample, d, t, cachedSample);
+        return;
+      }
       api("/api/v1/databases/" + d.db_id + "/tables/" + encodeURIComponent(t.name) + "/sample").then(function (r) {
         if (!r.ok) { sample.textContent = "样例加载失败"; return; }
         return json(r).then(function (s) {
-          var cols2 = s.columns || [];
-          var rows = s.rows || [];
-          sample.textContent = "";
-          if (!rows.length) { sample.textContent = "暂无样例数据"; return; }
-          sample.appendChild(makeTableBlock(cols2, rows.map(function (row) { return cols2.map(function (c) { return row[c]; }); }), { name: d.name + "-" + t.name }));
+          var hit = { columns: s.columns || [], rows: s.rows || [] };
+          state.sampleCache[skey] = hit;
+          paintSample(sample, d, t, hit);
         });
       }).catch(function (e) {
         sample.textContent = e && e.rateLimited ? RATE_MSG : "样例加载失败";
       });
     });
+  }
+  function paintSample(sample, d, t, s) {
+    var cols2 = s.columns;
+    var rows = s.rows;
+    sample.textContent = "";
+    if (!rows.length) { sample.textContent = "暂无样例数据"; return; }
+    sample.appendChild(makeTableBlock(cols2, rows.map(function (row) { return cols2.map(function (c) { return row[c]; }); }), { name: d.name + "-" + t.name }));
   }
   function deleteDb(d) {
     if (state.generating) { banner("err", "正在生成回答，请先停止再删除数据库"); return; }
@@ -2103,6 +2119,9 @@
         if (!r.ok) return json(r).then(function (b) { throw new Error(b.detail || "删除失败"); });
         delete state.openDetails[d.db_id];
         delete state.detailCache[d.db_id];
+        Object.keys(state.sampleCache).forEach(function (k) {
+          if (k.indexOf(String(d.db_id) + "|") === 0) delete state.sampleCache[k];
+        });
         return loadMe().then(loadDbs).then(loadSessions).then(function () {
           renderAll();
           flash("数据库已删除");
@@ -2167,11 +2186,13 @@
   function schedulePoll(delay) {
     state.pollTimer = setTimeout(function () {
       state.pollTimer = null;
+      var before = dbSig();
       loadDbs().then(function () {
         state.pollFails = 0;
-        renderAll();
+        var changed = dbSig() !== before;
+        if (changed) renderAll();
         var pending = state.dbs.some(function (d) { return d.status === "processing"; });
-        if (!pending) settleUploadNotice();
+        if (changed && !pending) settleUploadNotice();
         if (pending) schedulePoll(5000);
       }, function (e) {
         if (e && e.message === "unauthorized") return;
@@ -2260,6 +2281,7 @@
     $("manageBtn").addEventListener("click", openDbView);
     $("backBtn").addEventListener("click", function () { show("app"); renderAll(); });
     $("sideUploadBtn").addEventListener("click", function () {
+      if (state.busy) { flash("正在上传，请稍候"); return; }
       openDbView();
       if (usedCount() < MAX_DBS) $("fileInput").click();
     });
@@ -2268,7 +2290,11 @@
     $("drop").tabIndex = 0;
     $("drop").setAttribute("role", "button");
     $("drop").setAttribute("aria-label", "选择或拖拽数据库文件上传");
-    $("drop").addEventListener("click", function () { if (!state.busy && usedCount() < MAX_DBS) $("fileInput").click(); else if (usedCount() >= MAX_DBS) banner("err", AT_LIMIT_MSG); });
+    $("drop").addEventListener("click", function () {
+      if (state.busy) { flash("正在上传，请稍候"); return; }
+      if (usedCount() < MAX_DBS) $("fileInput").click();
+      else banner("err", AT_LIMIT_MSG);
+    });
     $("drop").addEventListener("keydown", function (e) {
       if ((e.key === "Enter" || e.key === " ") && !state.busy && usedCount() < MAX_DBS) {
         e.preventDefault();
